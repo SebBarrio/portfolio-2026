@@ -46,8 +46,7 @@ export function journey(){
  let end=null
  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
  const smooth=(p,a,b)=>ease((p-a)/(b-a)),lerp=(a,b,u)=>a+u*(b-a)
- const levels=[0,91,50,0]
- let s={space,root,camera,parts,levels,nav,sample,drive,arm,bot,eye,compute,click,project,autoArm:true,lidar:true,spin:0,time:0,angle:0,pitch:0,scanAmount:0}
+ let s={space,root,camera,parts,separation:91,nav,sample,drive,arm,bot,eye,compute,click,project,spin:0,time:0,angle:0,pitch:0,scanAmount:0}
  function click(u,v){
  let ray=new T.Raycaster()
  ray.setFromCamera(new T.Vector2(2*u-1,1-2*v),camera)
@@ -68,11 +67,11 @@ export function journey(){
  const intro=u+.086*Math.sin(2*Math.PI*u)
  let expand=smooth(p,.59,1),fold=smooth(p,1,1.35),deploy=smooth(p,1.39,1.95),discover=smooth(p,2.11,2.79)
  let focus=smooth(p,3.025,3.31),dock=smooth(p,3.32,3.61),wide=smooth(p,3.71,4)*(1-smooth(p,4.01,4.29)),exit=smooth(p,4.32,4.95)
- let r=lerp(11.7,s.autoArm?12.5+3.26*Math.sin(t*.93):8.9+levels[2]*.076,1-discover)
- let h=lerp(-1.6,s.autoArm?-1.21+2.14*Math.cos(t*1.13):-.83,1-discover)
- let yaw=(s.autoArm?.213*Math.sin(t*.77):.12)*(1-discover)*deploy
+ let r=lerp(11.7,12.5+3.26*Math.sin(t*.93),1-discover)
+ let h=lerp(-1.6,-1.21+2.14*Math.cos(t*1.13),1-discover)
+ let yaw=.213*Math.sin(t*.77)*(1-discover)*deploy
  let [shoulder,elbow]=arm.pose(r,h,yaw,deploy)
- let spread=(.38*(1-expand)+levels[1]*.0192*expand)*(1-fold)
+ let spread=(.38*(1-expand)+s.separation*.0192*expand)*(1-fold)
  if(p>.59)s.spin+=dt*(1-smooth(p,1.05,1.39))*.61
  let angle=lerp(.69+s.spin*smooth(p,.59,.85),4*shoulder,deploy)*(1-discover)
  drive.root.rotation.y=yaw
@@ -113,7 +112,7 @@ export function journey(){
  az=lerp(az,a,q);el=lerp(el,b,q);span=lerp(span,c,q);horiz=lerp(horiz,d,q)
  center.lerp(new Vec(x,y,z),q)
  }
- let framing=levels[1]*.0192
+ let framing=s.separation*.0192
  blend(expand,1.035,.442,9.03+framing*3.18,9.4+framing*5.79,0,0,-framing*.65)
  blend(fold,.41,.26,9.3,9.5)
  blend(smooth(p,1.3,1.94),-.39,.314,27.6,30.4,-4.3,4.04,0)
@@ -147,13 +146,11 @@ export function journey(){
  bot.root.position.set(nav.x,0,nav.z);bot.root.rotation.y=nav.angle;root.updateMatrixWorld(true)
  end=collect([bot.root,eye.root],count);bot.root.visible=eye.root.visible=p<4.44
  }
- const cut=levels[0]*.01*smooth(p,.68,.94)*(1-fold)
- const seam=cut>0?1-cut:1.05
  let etch=.84*Math.pow(Math.sin(Math.PI*expand),4)+.48*Math.pow(Math.sin(Math.PI*fold),4)+.82*Math.pow(Math.sin(Math.PI*deploy),4)
  let cloud=null
  if(intro<1)cloud={source:start,echo,position:intro,opacity:1-real}
  if(p>4.315)cloud={source:end,position:1-exit,opacity:smooth(p,4.315,4.428)}
- let state={space,p,t,plane,scan:0,seam,aspect,span:zoom,etch,cloud,real,wide,scanU,focus,station,sample,elbow,shoulder,reach:r,nav,lidar:s.lidar,intro,exit,discover}
+ let state={space,p,t,plane,scan:0,aspect,span:zoom,etch,cloud,real,wide,scanU,focus,station,sample,elbow,shoulder,reach:r,nav,intro,exit,discover}
  return state
  }
  return s

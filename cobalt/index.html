@@ -5,12 +5,16 @@
 <title>Sebastian Barrio Bejarano — Cobalt Mechanics</title>
 <meta name="description" content="An interactive study of intelligence, assembly, actuation, perception and motion by Sebastian Barrio Bejarano, robotics and AI engineer.">
 <link rel="stylesheet" href="paper.css"><link rel="stylesheet" href="edition.css">
+<link rel="icon" type="image/svg+xml" href="monogram.svg">
+<link rel="stylesheet" href="details.css"><link rel="stylesheet" href="experience.css">
 </head>
 <body>
-<main id="book">
+<main>
+<div id="tour">
+<div id="book">
 <header>
-<a class="signature" href="#opening" data-page="0"><svg id="stamp" viewBox="-52 -52 104 104" width="54" height="54" fill="none" stroke="currentColor" aria-hidden="true"></svg><span>Sebastian Barrio Bejarano</span></a>
-<nav aria-label="Profile"><button id="profile">About</button><a href="Sebastian-Barrio-CV.pdf" download="Sebastian-Barrio-CV.pdf">Download CV</a><button id="contact">Contact</button></nav>
+<a class="signature" href="#opening" data-page="0"><img id="stamp" src="monogram.svg" alt="" width="54" height="54"><span>Sebastian Barrio Bejarano</span></a>
+<nav aria-label="Profile"><button id="profile">About</button><a id="experience-link" href="#experience">Experience</a><a class="download" href="Sebastian-Barrio-CV.pdf" download="Sebastian-Barrio-CV.pdf">Download CV</a><button id="contact">Contact</button></nav>
 </header>
 <div class="spread">
 <div class="copy">
@@ -21,9 +25,9 @@
 <article id="opening" data-label="Robotics &amp; AI engineer">
 <p>I’m Sebastian, a mechatronics engineer from Mexico. I build robots and write the software they use to recognize objects, plan routes and move. I also deploy machine learning models at Newsela.</p>
 </article>
-<article id="intelligence" data-label="Siemens Research  /  Munich" hidden>
-<p>At Siemens, I worked with thousands of industrial component records. The same part often appeared under several names.</p>
-<p>I standardized the records and clustered similar descriptions using embeddings. That gave engineers a shortlist of possible duplicates to review.</p>
+<article id="intelligence" data-label="Robotics &amp; AI engineer" hidden>
+<div class="subhead mono">Siemens Research &nbsp; / &nbsp; Munich</div>
+<p>I used embeddings to group thousands of industrial component records by similarity. Engineers could then spot likely duplicates, even when the same part went by several names.</p>
 <button class="inklink note" data-note="0">How I matched components</button>
 </article>
 <article id="assembly" data-label="Siemens Research  /  Munich" hidden>
@@ -57,23 +61,16 @@
 <path d="M21 255H581M300 16V494" stroke-dasharray="14 4 2 4"/>
 <path d="M43 58h14m-7-7v14m491-7h14m-7-7v14M43 452h14m-7-7v14m491-7h14m-7-7v14M105 336A210 210 0 0 1 227 58m245 317a210 210 0 0 1-102 78"/>
 </g></svg>
-<img hidden id="poster" src="folio.webp" decoding="sync" alt="A planetary drive in steel, white ceramic and cobalt glass with an engraved cutaway">
+<img hidden id="poster" src="folio.webp" decoding="sync" alt="A planetary drive in steel, white ceramic and cobalt glass with precision gearing">
 <canvas id="model" aria-hidden="true"></canvas><canvas id="plot" aria-hidden="true"></canvas>
-<div hidden id="gauge" aria-hidden="true"><span></span></div>
-<div hidden class="ruler topMark" id="mark">A</div>
-<div id="driveData" class="mono" hidden><span>OUTPUT</span><b></b></div>
 </div>
 <div class="bench">
-<button type="button" id="play" aria-label="Pause rotation" title="Pause rotation"><svg width="17" height="17" viewBox="0 0 16 16"><path id="symbol" fill="currentColor" d="M3 2h3v12H3zm7 0h3v12h-3z"/></svg></button>
 <button type="button" id="advance" data-page="1">Explore my work</button>
-<button type="button" id="cutaway" hidden aria-pressed="false">Cutaway</button>
-<label hidden for="slide" id="caption">Separation</label>
-<input hidden type="range" min="0" max="100" value="28" step="1" id="slide">
-<output hidden for="slide" id="value">28%</output>
-<button id="reset" aria-label="Reset model and controls" title="Reset model and controls"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 20 20"><path d="M3 3v5h5M3 8a7.3 7.3 0 1 1 .8 6"/></svg></button>
+<label for="slide" id="caption" hidden>Separation</label>
+<input hidden type="range" min="0" max="100" value="91" step="1" id="slide">
+<span hidden class="mono" id="status"></span>
+<span hidden id="hint">Select a point on the floor</span>
 </div>
-<div class="mission" hidden><span class="mono" id="status"></span><label class="switch"><input type="checkbox" id="lidar" checked><i aria-hidden="true"></i>LiDAR</label></div>
-<div class="legend" hidden><span id="captionText"></span></div>
 </div>
 </div>
 <footer><span class="mono booktitle">Cobalt Mechanics</span>
@@ -82,6 +79,116 @@
 </nav>
 <span class="mono folio"><span id="pageNum">01</span> / 05</span>
 <div class="ribbon"></div></footer>
+</div>
+</div>
+<section id="experience" tabindex="-1" aria-labelledby="experience-title">
+  <div class="cv-heading">
+    <div>
+      <div class="eyebrow">Curriculum vitae</div>
+      <h2 id="experience-title">Experience<span aria-hidden="true">.</span></h2>
+    </div>
+    <a class="cv-download" href="Sebastian-Barrio-CV.pdf" download="Sebastian-Barrio-CV.pdf">
+      <span>Download CV
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/>
+        </svg>
+      </span>
+      <small>PDF · May 2026</small>
+    </a>
+  </div>
+
+  <table aria-label="Work experience" role="table">
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader" scope="col">Period</th>
+        <th role="columnheader" scope="col">Organization</th>
+        <th role="columnheader" scope="col">Role and contribution</th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      <tr role="row">
+        <td role="cell" class="cv-period"><time datetime="2026-07">Jul 2026</time> – Present</td>
+        <th role="rowheader" scope="row">Newsela<small>Contractor</small></th>
+        <td role="cell"><strong>AI Operations Specialist</strong>
+          <p>I evaluate and deploy AI models and work on how we route requests to them in production.</p>
+        </td>
+      </tr>
+      <tr role="row">
+        <td role="cell" class="cv-period"><time datetime="2025-03">Mar</time> – <time datetime="2025-08">Aug 2025</time></td>
+        <th role="rowheader" scope="row">Siemens<small>Munich, Germany</small></th>
+        <td role="cell"><strong>AI Research Scientist Intern</strong>
+          <p>I built a robotic assembly planner and trained a vision model to read electrical diagrams. I also used embeddings to flag possible duplicates in component catalogs.</p>
+        </td>
+      </tr>
+      <tr role="row">
+        <td role="cell" class="cv-period"><time datetime="2024-02">Feb</time> – <time datetime="2024-06">Jun 2024</time></td>
+        <th role="rowheader" scope="row">La Brújula<small>Mexico City</small></th>
+        <td role="cell"><strong>Front-End Developer Intern</strong>
+          <p>I integrated translation APIs into a live website, built a reusable design system and automated testing and deployment.</p>
+        </td>
+      </tr>
+      <tr role="row">
+        <td role="cell" class="cv-period"><time datetime="2019-01">Jan 2019</time> – <time datetime="2020-12">Dec 2020</time></td>
+        <th role="rowheader" scope="row">Freelance<small>Mexico City</small></th>
+        <td role="cell"><strong>Full-Stack Web Developer</strong>
+          <p>I built and maintained web applications for small clients using React, Node.js and Firebase.</p>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="cv-pair">
+    <div>
+      <h3>Education</h3>
+      <ul class="cv-education">
+        <li>
+          <div><strong>Tecnológico de Monterrey</strong>
+            <p>B.S. in Mechatronics Engineering</p>
+            <small>Mexico · Academic and entrepreneurship scholarships</small>
+          </div>
+          <time datetime="2025">2025</time>
+        </li>
+        <li>
+          <div><strong>TU Dresden</strong>
+            <p>Exchange semester in Germany</p>
+            <small>Advanced robot control, neural networks and memristive hardware</small>
+          </div>
+          <time datetime="2024">2024</time>
+        </li>
+      </ul>
+    </div>
+    <div>
+      <h3>Honors <em>&amp;</em> certificates</h3>
+      <ul class="cv-honors">
+        <li>Google AI Professional Certificate <time datetime="2026-03">2026</time></li>
+        <li>National CENEVAL Award, EGEL+ IMECATRO <time datetime="2025-12">2025</time></li>
+        <li>DAAD-KOSPIE Scholarship, Germany <time datetime="2024-04">2024</time></li>
+        <li>HarvardX CS50AI, Artificial Intelligence with Python <time datetime="2020-10">2020</time></li>
+        <li>RoboCup Rescue CoSpace, Best Presentation <time datetime="2017-07">2017</time></li>
+        <li>TMR Rescue Robotics CoSpace, First Place <time datetime="2017-04">2017</time></li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Skills <em>&amp;</em> languages</h3>
+  <dl class="cv-skills">
+    <div><dt>Programming</dt><dd>Python, C++, C#, TypeScript</dd></div>
+    <div><dt>AI &amp; vision</dt><dd>PyTorch, TensorFlow, OpenCV, YOLO, embeddings</dd></div>
+    <div><dt>Robotics</dt><dd>ROS 2, SLAM, sensor fusion, inverse kinematics, path planning</dd></div>
+    <div><dt>Hardware &amp; CAD</dt><dd>ESP32, PCB design, Fusion 360, SolidWorks, CATIA</dd></div>
+    <div><dt>Web &amp; cloud</dt><dd>React, Node.js, SQL, Docker, AWS, Azure, CI/CD</dd></div>
+    <div><dt>Languages</dt><dd>Spanish (native), English (C2), German (B2)</dd></div>
+  </dl>
+  <div class="cv-actions">
+    <button type="button" id="cv-contact" aria-haspopup="dialog" aria-controls="sheet">Get in touch
+      <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 17 17 3M4 3h13v13"/></svg>
+    </button>
+    <button type="button" data-page="0">Back to top
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 19V2M3 9l7-7 7 7"/></svg>
+    </button>
+  </div>
+</section>
+
 </main>
 <noscript><p>Enable JavaScript to explore the component catalog and mechanisms.</p></noscript>
 <dialog id="sheet" aria-labelledby="sheetTitle"><button id="close" aria-label="Close notes">Close</button><section id="inside"></section></dialog>

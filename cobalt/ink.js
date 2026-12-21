@@ -67,13 +67,11 @@ export function plotter(canvas,camera){
  let xy=screen(i%73/4-9,.03,Math.floor(i/73)/4-6.5);ctx.fillRect(...xy,1.75*s,1.75*s)
  }
  let from=screen(n.x,2.035,n.z)
- if(state.lidar){
  for(let i=0;i<n.beams.length;i++){
  const pt=plan(n.beams[i],1.97),before=plan(n.beams[(i+1)%n.beams.length],1.97)
  if(i%3===0)line([from,pt],'#0d48ea32',.72)
  if(i%120===Math.floor((state.t*45)%120))line([from,pt,before],'#0d48ea48',1,true)
  ctx.fillStyle='#083ae9ab';ctx.fillRect(...pt,1.7*s,1.7*s)
- }
  }
  let route=n.route.map(p=>plan(p)),color='#0b30c2'
  if(route.length){

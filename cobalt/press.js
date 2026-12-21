@@ -15,7 +15,6 @@ export function press(canvas,drive,camera,maxSize=708){
  let points
  function draw(state){
  scale=w/(camera.right-camera.left)
- const cut=state.seam*w
  if(state.scanU>0&&state.scanU<1){
  const cp=new T.Plane().setFromNormalAndCoplanarPoint(new T.Vector3(-state.sample.forward.x*state.plane,1,-state.sample.forward.z*state.plane).normalize(),state.sample.origin)
  cp.applyMatrix4(camera.matrixWorldInverse)
@@ -43,8 +42,7 @@ export function press(canvas,drive,camera,maxSize=708){
  for(let {o,g,buf,col,M,glass:isGlass} of objects){
  let part=o,shown=true,before=false;while(part){if(!part.visible){shown=false;break}if(part.userData.front)before=true;part=part.parent}
  if(!shown)continue
- let right=before&&!state.scan?(state.etch>=.98?-1:Math.floor(cut)):w-1
- if(right<0)continue
+ if(before&&!state.scan&&state.etch>=.98)continue
  const p=g.attributes.position.array,n=g.attributes.normal.array,idx=g.index?.array
  let a=m.multiplyMatrices(camera.matrixWorldInverse,o.matrixWorld).elements,b=nm.getNormalMatrix(o.matrixWorld).elements
  for(let i=0,j=0;i<p.length;i+=3,j+=7){
@@ -58,7 +56,7 @@ export function press(canvas,drive,camera,maxSize=708){
  let j=(idx?idx[i]:i)*7,k=(idx?idx[i+1]:i+1)*7,l=(idx?idx[i+2]:i+2)*7
  let x0=buf[j],y0=buf[j+1],dx=buf[k]-x0,dy=buf[k+1]-y0,ex=buf[l]-x0,ey=buf[l+1]-y0,D=dx*ey-dy*ex
  if(D>=-.00001)continue
- let L=Math.max(0,Math.ceil(x0+Math.min(0,dx,ex))),R=Math.min(right,w-1,x0+Math.max(0,dx,ex)),U=Math.max(0,Math.ceil(y0+Math.min(0,dy,ey))),B=Math.min(h-1,y0+Math.max(0,dy,ey))
+ let L=Math.max(0,Math.ceil(x0+Math.min(0,dx,ex))),R=Math.min(w-1,x0+Math.max(0,dx,ex)),U=Math.max(0,Math.ceil(y0+Math.min(0,dy,ey))),B=Math.min(h-1,y0+Math.max(0,dy,ey))
  for(let y=U;y<=B;y++)for(let x=L;x<=R;x++){
  let v=((x-x0)*ey-(y-y0)*ex)/D,q=((y-y0)*dx-(x-x0)*dy)/D,u=1-v-q
  if(v<0||q<0||u<0)continue
@@ -104,7 +102,7 @@ export function press(canvas,drive,camera,maxSize=708){
  for(let p of [t-3,t+3,t-3*w,t+3*w,t-7*w+5,t-6*w-5,t+6*w-5,t+7*w+5]){
  let d=Z[p]-z;if(d>.05&&d<.72)occ+=.076
  }
- let mix=x>=cut?1:state.etch,alpha=1
+ let mix=state.etch,alpha=1
  if(mix>0){
  let xx=((x+y*.5)/res/3.6)%1-.5,yy=(((y-x*.5)/res/3.6)%1+1)%1-.5
  let ink=edge>.027||xx*xx+yy*yy<.16*Math.pow(1-diff[t],1.45)

@@ -1,0 +1,175 @@
+/* The record follows the five chapters in normal document flow. */
+#experience {
+  --cv-gap: clamp(2rem, 5vw, 6rem);
+  --cv-row: clamp(1.6rem, 2.25vw, 2.9rem);
+  --cv-rule: 1px solid #15389938;
+  --cv-mono: .8125rem/1.5 Consolas, 'Courier New', monospace;
+  --cv-muted: #555866;
+  width: min(100%, 2160px);
+  margin-inline: auto;
+  padding: clamp(3.5rem, 7vw, 9rem) var(--margin) 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: clamp(1rem, 1.14vw, 1.25rem);
+  line-height: 1.5;
+  letter-spacing: -.016em;
+}
+#experience .cv-heading, #experience .cv-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+#experience .cv-heading { align-items: end; margin-bottom: clamp(2.5rem, 4.5vw, 5.8rem) }
+#experience .eyebrow { margin-bottom: 1.2rem }
+#experience h2 { font-size: clamp(3.25rem, 7.4vw, 9.7rem) }
+#experience h2 span { color: var(--blue) }
+#experience h3 {
+  font: 400 clamp(2.25rem, 3.7vw, 4.7rem)/1.02 Caslon, Georgia, serif;
+  letter-spacing: -.042em;
+  margin: 0 0 .6em -.025em;
+}
+#experience h3 em { letter-spacing: -.04em }
+#experience strong { font-size: 1.08em; line-height: 1.35; font-weight: 580; letter-spacing: -.028em }
+#experience p { max-width: 61ch; margin: .42em 0 0; font: inherit; color: var(--text) }
+#experience small {
+  display: block;
+  margin-top: .34rem;
+  color: var(--cv-muted);
+  font: 400 clamp(.875rem, 1vw, 1.075rem)/1.45 Inter, Helvetica, Arial, sans-serif;
+  letter-spacing: -.012em;
+}
+#experience .cv-download { padding-block: .35rem; text-align: right }
+#experience .cv-download span, #experience button {
+  display: inline-flex;
+  align-items: center;
+  gap: .55em;
+  color: var(--blue);
+}
+#experience .cv-download span {
+  font: 400 clamp(1.35rem, 1.8vw, 2.1rem)/1.3 Caslon, Georgia, serif;
+  letter-spacing: -.028em;
+  border-bottom: 1px solid;
+  padding-bottom: .1em;
+}
+#experience .cv-download small, #experience thead, #experience .cv-period, #experience li time {
+  font: var(--cv-mono);
+  text-transform: uppercase;
+  letter-spacing: .028em;
+}
+#experience .cv-download small { margin-top: .5rem }
+
+/* All dates are text. The hairline joins the markers from the first job to the last. */
+#experience table { width: 100%; table-layout: fixed; border-spacing: 0; text-align: left }
+#experience th, #experience td { font-weight: inherit; text-align: inherit; padding: 0; vertical-align: top }
+#experience thead { color: var(--blue); letter-spacing: .085em }
+#experience thead th { border-bottom: 1px solid; padding-bottom: .9rem }
+#experience thead th:first-child { width: max(23%, 13.5rem); padding-left: 1.75rem }
+#experience thead th:nth-child(2) { width: 25% }
+#experience tbody :is(th, td) { border-bottom: var(--cv-rule); padding-block: var(--cv-row) }
+#experience tbody th {
+  padding-right: 1rem;
+  font: 400 clamp(1.95rem, 2.95vw, 3.7rem)/1 Caslon, Georgia, serif;
+  letter-spacing: -.038em;
+}
+#experience .cv-period {
+  --marker: calc(var(--cv-row) + .72rem);
+  position: relative;
+  padding-inline: 1.75rem .8rem;
+  padding-top: calc(var(--cv-row) + .1rem);
+  color: var(--cv-muted);
+}
+#experience .cv-period::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: -1px;
+  left: 6px;
+  background: var(--line);
+  width: 1px;
+}
+#experience tbody tr:first-child .cv-period { color: var(--blue) }
+#experience tbody tr:first-child .cv-period::before { top: var(--marker) }
+#experience tbody tr:last-child .cv-period::before { height: var(--marker) }
+#experience .cv-period::after {
+  content: "";
+  position: absolute;
+  top: var(--marker);
+  left: 2px;
+  transform: translateY(-50%);
+  width: 7px;
+  height: 7px;
+  background: var(--paper);
+  border: 1px solid var(--blue);
+  border-radius: 50%;
+}
+#experience tbody tr:first-child .cv-period::after {
+  background: var(--blue);
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--line);
+}
+
+#experience .cv-pair, #experience .cv-skills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--cv-gap);
+  row-gap: 0;
+  margin: 0;
+}
+#experience .cv-pair { margin-block: clamp(3.5rem, 6vw, 7.5rem) }
+#experience ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--blue) }
+#experience li, #experience .cv-skills div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: .82em;
+  border-bottom: var(--cv-rule);
+}
+#experience li time { color: var(--blue) }
+#experience .cv-education li { padding-block: 1.28em }
+#experience .cv-education p { margin-top: .24rem }
+#experience .cv-education small { max-width: 43ch }
+#experience .cv-skills div { display: grid; grid-template-columns: minmax(8.2em, 30%) 1fr }
+#experience .cv-skills div:nth-child(-n+2) { border-top: 1px solid var(--blue) }
+#experience dt { font-weight: 560; letter-spacing: -.025em }
+#experience dd { margin: 0; color: var(--text) }
+
+#experience .cv-actions {
+  margin-top: clamp(4rem, 7vw, 9rem);
+  border-top: 1px solid var(--blue);
+  padding-block: clamp(1.75rem, 3.5vw, 4.5rem);
+}
+#experience button { min-height: 44px; font-size: .95em; font-weight: 485; letter-spacing: -.025em }
+#experience #cv-contact { font: 400 clamp(1.7rem, 3vw, 3.7rem)/1.1 Caslon, Georgia, serif; letter-spacing: -.035em }
+#experience #cv-contact svg { width: .62em; height: .62em }
+#experience .cv-download:hover span, #experience button:hover { color: var(--ink) }
+
+@media (max-width: 58rem) {
+  #experience .cv-pair, #experience .cv-skills { grid-template-columns: 1fr }
+  #experience .cv-pair { row-gap: 3.5rem }
+  #experience .cv-skills div:nth-child(2) { border-top: 0 }
+}
+@media (max-width: 800px), (max-height: 560px) {
+  #experience { padding-inline: clamp(18px, 5.4vw, 42px) }
+}
+@media (max-width: 48rem) {
+  /* Preserve the column headers for assistive technology when rows stack. */
+  #experience thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  #experience table, #experience tbody, #experience tbody :is(tr, th, td) { display: block }
+  #experience table { border-top: 1px solid var(--blue) }
+  #experience tbody tr { position: relative; border-bottom: var(--cv-rule); padding: var(--cv-row) 0 var(--cv-row) 1.65rem }
+  #experience tbody :is(th, td) { padding: 0; border-bottom: 0 }
+  #experience .cv-period { position: static; padding: 0 }
+  #experience tbody th { margin: .72rem 0; line-height: 1.12 }
+  #experience tbody th small { display: inline-block; margin: .15em 0 .15em .75rem; vertical-align: middle }
+  #experience h2 { font-size: clamp(2.9rem, 12vw, 5.6rem) }
+  #experience .cv-heading { gap: 1rem; margin-bottom: 1.7rem }
+  #experience .cv-download { text-align: left }
+}
+@media (max-width: 31rem) {
+  #experience .cv-skills div { grid-template-columns: 1fr; gap: .3rem }
+  #experience .cv-download { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap }
+  #experience .cv-heading { display: grid; grid-template-columns: 1fr }
+  #experience .cv-actions { gap: .75rem }
+}

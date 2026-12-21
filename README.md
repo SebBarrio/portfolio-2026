@@ -1,6 +1,6 @@
 # Cobalt Mechanics
 
-Sebastian Barrio Bejarano’s interactive robotics and AI portfolio. The five chapters are Intelligence, Assembly, Actuation, Perception and Motion. The first scroll reveals the Siemens component matching project while the opening visualization stays in place.
+Sebastian Barrio Bejarano’s interactive robotics and AI portfolio. The five chapters are Intelligence, Assembly, Actuation, Perception and Motion. The first scroll lifts the introduction and reveals the Siemens component matching project beneath it. A work experience table follows Motion and is also accessible directly from the header.
 
 ## Working on this branch
 
@@ -20,9 +20,10 @@ The journey tests deliberately exercise the canvas fallback. Their WebGL context
 
 ## Editing
 
-- The introduction and project descriptions live in `cobalt/index.html`. Edit the expanded notes and scroll behavior in `cobalt/edition.js`.
+- The introduction, project summaries and experience table live in `cobalt/index.html`. Edit the scroll behavior and profile in `cobalt/edition.js`.
+- Project notes, SVG blueprints and public evidence live in `cobalt/details.js` and `cobalt/details.css`. The experience table uses `cobalt/experience.css`. The header and favicon share `cobalt/monogram.svg`.
 - The layout uses `paper.css` and `edition.css`. The heading morph uses `type.js`.
-- The 3D sequence lives in `journey.js`. Its models, particle data and routes are illustrative portfolio studies.
+- The 3D sequence lives in `journey.js`. Its models, particle data and routes are illustrative portfolio studies. Drag to rotate, adjust Separation in Assembly, or select a destination on the Motion floor. Focus a scene and press Space to pause or resume. In Motion, use arrows and Enter to send the robot to a point.
 
 ## Deployment
 

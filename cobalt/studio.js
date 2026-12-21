@@ -29,7 +29,6 @@ uniform sampler2D depthA;
 uniform sampler2D interior;
 uniform sampler2D depthB;
 uniform vec2 px;
-uniform float seam;
 uniform float etch;
 uniform float pointMode;
 uniform float density;
@@ -84,8 +83,7 @@ void main(){
   c+=grain*.022;
   ordinary=vec4(c,1.);
  }
- float cut=smoothstep(seam-.008,seam+.008,uv.x);
- float zone=max(etch,cut);
+ float zone=etch;
  if(zone<=.001){gl_FragColor=ordinary;return;}
  vec4 drawing=stipple(uv);
  float alpha=mix(ordinary.a,drawing.a,zone);
@@ -140,7 +138,7 @@ export function studio(canvas,drive,camera){
  return t
  }
  const full=target(),section=target(),fx=new T.Scene(),flat=new T.OrthographicCamera(-1,1,1,-1,0,1)
- const u={lit:{value:full.texture},depthA:{value:full.depthTexture},interior:{value:section.texture},depthB:{value:section.depthTexture},seam:{value:.75},etch:{value:0},pointMode:{value:0},px:{value:new T.Vector2()},density:{value:1}}
+ const u={lit:{value:full.texture},depthA:{value:full.depthTexture},interior:{value:section.texture},depthB:{value:section.depthTexture},etch:{value:0},pointMode:{value:0},px:{value:new T.Vector2()},density:{value:1}}
  const post=new T.ShaderMaterial({uniforms:u,vertexShader:vertex,fragmentShader:fragment,depthTest:false,depthWrite:false})
  fx.add(new T.Mesh(new T.PlaneGeometry(2,2),post))
  let errors=false;renderer.debug.onShaderError=(gl,program,vs,fs)=>{console.warn(gl.getProgramInfoLog(program),gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs));errors=true}
@@ -153,7 +151,7 @@ export function studio(canvas,drive,camera){
  }
  function render(state){
  const isScan=state.scan>0
- u.pointMode.value=isScan?1+state.scan:0;u.seam.value=state.seam;u.etch.value=state.etch
+ u.pointMode.value=isScan?1+state.scan:0;u.etch.value=state.etch
  renderer.setRenderTarget(full)
  if(isScan){
  if(!points)points=cloudFor(drive)
@@ -164,7 +162,7 @@ export function studio(canvas,drive,camera){
  }
  renderer.setClearColor(0,0);renderer.render(points.cloud,camera)
  }else renderer.render(scene,camera)
- if(dirty||state.seam<1.01||state.etch>.0001){
+ if(dirty||state.etch>.0001){
  let hidden=drive.parts.filter(p=>p.front&&p.g.visible)
  for(let p of hidden)p.g.visible=false
  renderer.setRenderTarget(section);renderer.render(scene,camera)
