@@ -2,7 +2,12 @@ const fs=require('fs'),assert=require('node:assert/strict'),source=fs.readFileSy
 let next,now=0,ids={},cbs={},counts=[],mobile=!process.argv.includes('--desktop')
 let ctx=new Proxy({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:img=>{let clear=0;for(let i=3;i<img.data.length;i+=4)if(img.data[i]>8)clear++;counts.push(clear)},createLinearGradient:()=>({addColorStop(){}})},{get(t,k){return t[k]||(()=>{})}})
 function element(id=''){return {id,offsetHeight:900,focus(){this.focused=true},scrollIntoView(){window.scrollTo({top:5895})},clientWidth:333,clientHeight:297,style:{setProperty(){}},classList:{toggle(){}},dataset:{},removeAttribute(k){delete this[k]},setAttribute(k,v){this[k]=v},addEventListener(){},replaceWith(node){ids['#'+node.id]=node},querySelector(){return element()},getContext(t){return t==='2d'?ctx:null},showModal(){this.open=true},close(){this.open=false;this.onclose?.()},setPointerCapture(){},getBoundingClientRect(){return {x:0,y:0,left:0,top:0,width:333,height:297}}}}
-let articles=['opening','intelligence','assembly','actuation','perception','motion'].map(element)
+const articles=Array.from(source.matchAll(/<article id="([^"]+)" data-label="([^"]+)"/g),([,id,label])=>{
+ const article=element(id)
+ article.dataset.label=label.replaceAll('&amp;','&')
+ return article
+})
+assert.deepEqual(articles.map(a=>a.id),['opening','intelligence','assembly','actuation','perception','motion'])
 let pages=articles.map((_,i)=>({...element(),dataset:{page:String(i)}}))
 let notes=articles.slice(1).map((_,i)=>({...element(),dataset:{note:String(i)}}))
 global.document={createElement:element,querySelector:s=>ids[s]??=element(),querySelectorAll:q=>q==='#writing article'?articles:q==='[data-note]'?notes:q==='#chapters button'?pages.slice(1):pages,addEventListener(){},documentElement:{scrollHeight:7480}}
@@ -34,10 +39,14 @@ for(const id of ['play','reset','gauge','mark','cutaway','lidar','value','symbol
 assert(source.includes('id="experience"')&&source.includes('aria-label="Work experience"'))
 assert.equal((source.match(/type="range"/g)||[]).length,1)
 assert(source.includes('data:image/svg+xml;base64,'))
+assert.equal(ids['#byline'].textContent,'Robotics & AI engineer')
+assert(!source.includes('class="subhead mono"'),'The project label belongs above the headline')
 window.scrollTo({top:63});step(10)
+assert.equal(ids['#byline'].textContent,'Siemens Research  /  Munich')
 assert(!articles[0].hidden&&!articles[1].hidden,'The intro must stay visible when matching appears')
 assert.equal(ids['#model'].style.opacity,0)
 window.scrollTo({top:0});step(10)
+assert.equal(ids['#byline'].textContent,'Robotics & AI engineer')
 assert(!articles[0].hidden&&articles[1].hidden)
 for(let i=0;i<5;i++){
  if(mobile)pages[i+1].onclick({preventDefault(){}})

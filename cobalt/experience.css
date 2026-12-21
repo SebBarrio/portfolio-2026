@@ -30,7 +30,11 @@
   letter-spacing: -.042em;
   margin: 0 0 .6em -.025em;
 }
-#experience h3 em { letter-spacing: -.04em }
+#experience h3 .amp {
+  color: var(--blue);
+  font: 375 .8em/1 Inter, Helvetica, Arial, sans-serif;
+  letter-spacing: 0;
+}
 #experience strong { font-size: 1.08em; line-height: 1.35; font-weight: 580; letter-spacing: -.028em }
 #experience p { max-width: 61ch; margin: .42em 0 0; font: inherit; color: var(--text) }
 #experience small {
@@ -130,10 +134,10 @@
 #experience .cv-education li { padding-block: 1.28em }
 #experience .cv-education p { margin-top: .24rem }
 #experience .cv-education small { max-width: 43ch }
-#experience .cv-skills div { display: grid; grid-template-columns: minmax(8.2em, 30%) 1fr }
+#experience .cv-skills div { display: grid; grid-template-columns: minmax(8.2em, 30%) minmax(0, 1fr) }
 #experience .cv-skills div:nth-child(-n+2) { border-top: 1px solid var(--blue) }
 #experience dt { font-weight: 560; letter-spacing: -.025em }
-#experience dd { margin: 0; color: var(--text) }
+#experience dd { margin: 0; color: var(--text); text-wrap: pretty }
 
 #experience .cv-actions {
   margin-top: clamp(4rem, 7vw, 9rem);
@@ -145,6 +149,9 @@
 #experience #cv-contact svg { width: .62em; height: .62em }
 #experience .cv-download:hover span, #experience button:hover { color: var(--ink) }
 
+@media (min-width: 58.001rem) and (max-width: 75rem) {
+  #experience .cv-skills div { grid-template-columns: 1fr; gap: .3rem; align-content: start }
+}
 @media (max-width: 58rem) {
   #experience .cv-pair, #experience .cv-skills { grid-template-columns: 1fr }
   #experience .cv-pair { row-gap: 3.5rem }
