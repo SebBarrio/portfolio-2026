@@ -3,36 +3,36 @@
 const projectSheets = [
   {
     credit: 'Siemens Research', year: '2025',
-    title: 'Component <em>matching</em>',
-    lead: 'A search for “shaft encoder” can miss a record filed under “rotary encoder.” I wanted engineers to find both, even across thousands of parts.',
+    title: 'Data <em>harmonization</em>',
+    lead: 'I built an LLM pipeline to extract attributes and convert measurements to SI units. It used context to suggest units for 16,893 records with blank unit fields. Each suggestion still needed review.',
     body: [
-      'I used language models to extract component details from industrial records and put them in a common format. Then I turned each description into a vector and grouped similar ones together.',
-      'I built a React tool for engineers to review the matches. They could check the specifications before deciding whether two entries described the same part.'
+      'I compared local and API-based embedding models and tested DBSCAN and HDBSCAN. I built a separate tool that averaged each cluster’s embeddings and linked clusters by cosine similarity. It used graph community detection to suggest larger groups.',
+      'In my React interface, engineers could split or merge groups and define names, units, data types and allowed values. The goal was to support variant management and future factory planning and maintenance.'
     ],
-    label: 'Similarity search',
-    alt: 'Two neighboring points labeled shaft encoder and rotary encoder sit in the same cluster of descriptions.',
-    caption: 'Each dot represents a description. The two circled records are candidates for review. I used synthetic examples here to keep the industrial data private.',
-    drawing: encoderDrawing,
+    label: 'Attribute groups',
+    alt: 'Synthetic clusters of attribute labels. Shaft Ø and shaft diameter share a group. Shaft length belongs to a different group.',
+    caption: 'In this synthetic example, “shaft Ø” and “shaft diameter” describe the same measurement. “Shaft length” needs its own field.',
+    drawing: attributeDrawing,
     links: [
-      ['Example data and code', 'https://github.com/SebBarrio/portfolio-2026/blob/cobalt/cobalt/embedding.js']
+      ['Synthetic data and demo code', 'https://github.com/SebBarrio/portfolio-2026/blob/cobalt/cobalt/embedding.js']
     ]
   },
   {
     credit: 'Siemens · AIssembly', year: '2025',
-    title: 'Assembly <em>planning</em>',
-    lead: 'A bearing can fit perfectly in its housing and still be impossible to install once the cover is on. I started with the finished CAD model and worked backwards.',
+    title: 'Assembly <em>sequencing</em>',
+    lead: 'A bearing can’t slide out until the cover comes off. My planner found these dependencies in the CAD model and backtracked if an early choice blocked a later step.',
     body: [
-      'I wrote a planner in Python and C# that generated removal orders and discarded impossible steps. For each remaining move, I searched for a path that kept the part clear of its neighbors.',
-      'Reversing the order and direction of those paths gave me an assembly sequence. I also exported AI-generated instructions to Siemens NX so engineers could review each step in virtual reality.'
+      'I used collision checks to find each part’s degrees of freedom. To rank removals, I combined those results with relative size, distance from the assembly center and a quick path check.',
+      'I compared ML-RRT* and D* for fast feasibility checks. A reinforcement learning agent planned the final removal paths. I worked on reward design, training and NX integration, then exported instructions for VR review.'
     ],
-    label: 'Assembly by disassembly',
-    alt: 'Section through a housing with an exploded bearing and cover. The cover comes off first, allowing the bearing to slide out.',
-    caption: 'To take this example apart, remove the cover first. To build it, slide the bearing into the housing before fitting the cover.',
+    label: 'Removal order',
+    alt: 'Illustrative section of a housing, bearing and cover. Remove the cover first, then slide the bearing out to the right.',
+    caption: 'Reversing the removal order gives the assembly sequence. Fit the bearing in the housing first, then install the cover.',
     drawing: bearingDrawing,
     links: [
-      ['Related AIssembly paper', 'https://doi.org/10.1007/978-3-032-09700-2_20']
+      ['Related AIssembly research', 'https://doi.org/10.1007/978-3-032-09700-2_20']
     ],
-    authors: 'Rafael Parzeller, Peter Robl and Detlef Gerhard'
+    authors: 'Rafael Parzeller, Peter Robl and Detlef Gerhard. Their workflow starts with a supplied sequence.'
   },
   {
     credit: 'Robot arm · ITESM', year: '2024',
@@ -123,7 +123,7 @@ export function projectDetail(n) {
     </div>`
 }
 
-function encoderDrawing() {
+function attributeDrawing() {
   // Position the labels and leaders explicitly so neither crosses a cluster.
   const groups = [
     [[52,101],[75,122],[79,95],[108,101],[91,115],[99,82],[69,145],[106,143],[45,130],[119,122]],
@@ -141,8 +141,11 @@ function encoderDrawing() {
     <path d="M186 115 216 123M181 106 147 47H44M212 133 172 210H55"/>
     <g class="solid"><circle cx="186" cy="115" r="4"/><circle cx="216" cy="123" r="4"/></g>
     <circle cx="186" cy="115" r="10"/><circle cx="216" cy="123" r="10"/>
-    <text x="44" y="39">Shaft encoder</text>
-    <text x="55" y="230">Rotary encoder</text>`
+    <circle cx="299" cy="191" r="10"/>
+    <path d="M299 201V229H232"/>
+    <text x="44" y="39">Shaft Ø</text>
+    <text x="55" y="230">Shaft diameter</text>
+    <text x="232" y="248">Shaft length</text>`
 }
 
 function bearingDrawing() {
@@ -159,8 +162,8 @@ function bearingDrawing() {
     ${half}<g transform="translate(0 270) scale(1 -1)">${half}</g>
     <path d="M78 46v9M195 46v39M294 46v13M95 238h202m-11-5 11 5-11 5"/>
     <g text-anchor="middle">
-      <text x="78" y="36">Housing</text><text x="195" y="36">Bearing</text><text x="294" y="36">Cover</text>
-      <text x="194" y="229">Removal</text>
+      <text x="78" y="36">Housing</text><text x="195" y="36">2. Bearing</text><text x="294" y="36">1. Cover</text>
+      <text x="194" y="229">Removal direction</text>
     </g>`
 }
 

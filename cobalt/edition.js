@@ -14,7 +14,7 @@ const story=journey(),camera=story.camera,plot=plotter($('#plot'),camera)
 const notes=[
  ["Profile","Sebastian Barrio Bejarano",
  "I'm a mechatronics engineer from Mexico. I led a RoboCup team as a teenager, studied at Tecnológico de Monterrey and TU Dresden, and received a DAAD-KOSPIE scholarship and a national CENEVAL award.",
- "At Siemens in Munich I worked on robotic assembly planning, computer vision and language models for industrial data. At Newsela, I work on production AI services, including model evaluation and deployment.",
+ "At Siemens in Munich, I planned assembly sequences in NX, standardized switchgear data and worked on computer vision. At Newsela, I work on production AI services, including model evaluation and deployment.",
  "I speak Spanish, English and German."],
  ["Contact","Get in touch.",
  "I'm interested in work that brings robotics, AI and physical systems together.",
@@ -35,7 +35,7 @@ $('#profile').onclick=()=>openSheet(5);$('#contact').onclick=$('#cv-contact').on
 $('#close').onclick=()=>sheet.close()
 sheet.onclick=e=>{let r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close()}
 sheet.onclose=()=>{prev=0;wake()}
-const descriptions=['Drifting clusters of industrial components. Hover over a dot to see a similar part','Exploded planetary actuator','Four-axis robotic arm','LiDAR and scanned robot arm','RoboMop navigation floor']
+const descriptions=['Clusters of synthetic engineering attributes. Hover over a dot to compare two labels','Illustrative exploded view of a planetary actuator','Four-axis robotic arm','LiDAR and scanned robot arm','RoboMop navigation floor']
 let page=-1,progress=0,desired=0,running=!still.matches,raf=0,prev=0,manual=null,engine,soft=false,sizeDirty=true,quality=1.58,slow=0
 let w=1,h=1,aspect=1,pointer=null,cursor=null
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(n,b))

@@ -1,6 +1,6 @@
 # Cobalt Mechanics
 
-Sebastian Barrio Bejarano’s interactive robotics and AI portfolio. The five chapters are Intelligence, Assembly, Actuation, Perception and Motion. The first scroll lifts the introduction and reveals the Siemens component matching project beneath it. A work experience table follows Motion and is also accessible directly from the header.
+Sebastian Barrio Bejarano’s interactive robotics and AI portfolio. The five chapters are Intelligence, Assembly, Actuation, Perception and Motion. The first scroll lifts the introduction and reveals the Siemens engineering data harmonization project beneath it. A work experience table follows Motion and is also accessible directly from the header.
 
 ## Working on this branch
 

@@ -26,13 +26,13 @@
 <p>I’m Sebastian, a mechatronics engineer from Mexico. I build robots and write the software they use to recognize objects, plan routes and move. I also deploy machine learning models at Newsela.</p>
 </article>
 <article id="intelligence" data-label="Siemens Research  /  Munich" hidden>
-<p>At Siemens, the same part often appeared under different names. I used language models to standardize thousands of component records and embeddings to cluster similar descriptions. Engineers could then compare specifications and flag duplicates in a React tool I built.</p>
-<button class="inklink note" data-note="0">How I matched components</button>
+<p>At Siemens, I worked with 52,426 switchgear attribute records from five sources. I standardized part names, technical attributes and units, using embeddings to group labels with the same meaning.</p>
+<button class="inklink note" data-note="0">How I standardized the data</button>
 </article>
 <article id="assembly" data-label="Siemens Research  /  Munich" hidden>
-<p>I developed a planner that worked backwards from a finished CAD assembly. It searched for an order in which a robot could remove each part without hitting the others.</p>
-<p>Reversing those paths gave the robot a sequence for putting the product together.</p>
-<button class="inklink note" data-note="1">Inside the assembly planner</button>
+<p>I designed and built AIssembly’s sequencing algorithm in Python and C# for Siemens NX. It identified which parts had to come out first and which had to move together as a subassembly.</p>
+<p>For every assembly I tested, the planner found a feasible removal order. Reversing that order gave me the assembly sequence.</p>
+<button class="inklink note" data-note="1">How I planned the sequence</button>
 </article>
 <article id="actuation" data-label="Robot arm  /  Mechatronics" hidden>
 <p>I built a four-axis robot arm that could locate a die on a table, pick it up and place it at a target.</p>
@@ -53,7 +53,7 @@
 </div>
 </div>
 <div class="lab">
-<div id="plate" class="vectors" tabindex="0" role="group" aria-label="Drifting clusters of similar industrial components. Drag to rotate.">
+<div id="plate" class="vectors" tabindex="0" role="group" aria-label="Clusters of synthetic engineering attributes. Drag to rotate.">
 <div class="shade"></div>
 <svg class="draft" aria-hidden="true" viewBox="0 0 600 510" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width=".62">
 <circle cx="300" cy="255" r="202" stroke-dasharray="2 6"/>
@@ -116,7 +116,7 @@
         <td role="cell" class="cv-period"><time datetime="2025-03">Mar</time> – <time datetime="2025-08">Aug 2025</time></td>
         <th role="rowheader" scope="row">Siemens<small>Munich, Germany</small></th>
         <td role="cell"><strong>AI Research Scientist Intern</strong>
-          <p>I built a robotic assembly planner and trained a vision model to read electrical diagrams. I also used embeddings to flag possible duplicates in component catalogs.</p>
+          <p>I developed an algorithm in Siemens NX to determine assembly sequences, standardized switchgear data from five sources and trained a vision model to read electrical diagrams.</p>
         </td>
       </tr>
       <tr role="row">

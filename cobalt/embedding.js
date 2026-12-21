@@ -1,29 +1,29 @@
 import * as T from './three.js'
 
-// A small synthetic parts catalog. Paired descriptions and spatial anchors
-// are authored examples. Similarities and cluster memberships are computed.
+// Synthetic attribute labels for the interactive illustration. These vectors
+// and the spherical k-means below are independent of the Siemens pipeline.
 export function embedding(){
  const catalog=[
- ['Bearings',[-.44,.68,.59],[
- 'Deep-groove bearing','Radial ball bearing','Thrust bearing','Axial ball bearing',
- 'Needle roller bearing','Needle bearing','Sleeve bearing','Plain bushing',
- 'Conical roller bearing','Tapered bearing','Thin-section bearing','Slim ring bearing']],
- ['Gears',[.62,.57,-.54],[
- 'Internal ring gear','Annulus gear','Sun gear','Central pinion',
- 'Planet gear','Satellite pinion','Spur gear','Straight-cut gear',
- 'Worm wheel','Worm gear','Helical gear','Angled tooth gear']],
- ['Encoders',[.75,-.29,.59],[
- 'Rotary encoder','Shaft encoder','Optical encoder','Photoelectric encoder',
- 'Magnetic encoder','Hall angle sensor','Incremental encoder','Pulse encoder',
- 'Absolute encoder','Coded angle sensor','Multiturn encoder','Turn counter encoder']],
- ['Housings',[-.04,-.78,-.62],[
- 'Gearbox housing','Reducer casing','Motor end cap','End shield',
- 'Mounting flange','Mounting plate','Bearing housing','Bearing block',
- 'Rear cover','Back plate','Inspection window','Sight glass']],
- ['Motors',[-.78,-.18,-.60],[
- 'Brushless DC motor','BLDC motor','Stator winding','Field coil',
- 'Stepper motor','Stepping motor','Servo motor','Servo drive motor',
- 'PM rotor','Magnet rotor','Armature winding','Armature coil']]
+ ['Diameters',[-.44,.68,.59],[
+ 'Shaft Ø','Shaft diameter','Bore diameter','Bore Ø',
+ 'Pin Ø','Pin diameter','Cable diameter','Cable Ø',
+ 'Hole Ø','Hole diameter','Rotor diameter','Rotor Ø']],
+ ['Lengths',[.62,.57,-.54],[
+ 'Shaft length','Shaft len.','Cable length','Cable len.',
+ 'Pin length','Pin len.','Strip length','Stripping length',
+ 'Overall length','Total length','Thread length','Threaded length']],
+ ['Electrical ratings',[.75,-.29,.59],[
+ 'Rated current','Current rating','Rated voltage','Voltage rating',
+ 'Rated power','Power rating','Rated frequency','Frequency rating',
+ 'Max. voltage','Maximum voltage','Max. current','Maximum current']],
+ ['Timing',[-.04,-.78,-.62],[
+ 'Opening time','Time to open','Closing time','Time to close',
+ 'Trip delay','Tripping delay','Response time','Time to respond',
+ 'Reset time','Time to reset','Run time','Running time']],
+ ['Temperatures',[-.78,-.18,-.60],[
+ 'Ambient temp.','Ambient temperature','Max. storage temp.','Storage temp. max.',
+ 'Min. storage temp.','Storage temp. min.','Trip temperature','Trip temp.',
+ 'Coil temp.','Coil temperature','Contact temp.','Contact temperature']]
  ]
  const V=T.Vector3,records=[],groups=[]
  const basis=new T.Euler(-.478,.73,0,'YXZ')
