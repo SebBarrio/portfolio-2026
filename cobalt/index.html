@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf9f5">
+<title>Sebastian Barrio Bejarano — Cobalt Mechanics</title>
+<meta name="description" content="An interactive study of intelligence, assembly, actuation, perception and motion by Sebastian Barrio Bejarano, robotics and AI engineer.">
+<link rel="stylesheet" href="paper.css"><link rel="stylesheet" href="edition.css">
+</head>
+<body>
+<main id="book">
+<header>
+<a class="signature" href="#opening" data-page="0"><svg id="stamp" viewBox="-52 -52 104 104" width="54" height="54" fill="none" stroke="currentColor" aria-hidden="true"></svg><span>Sebastian Barrio Bejarano</span></a>
+<nav aria-label="Profile"><button id="profile">About</button><a href="Sebastian-Barrio-CV.pdf" download="Sebastian-Barrio-CV.pdf">Download CV</a><button id="contact">Contact</button></nav>
+</header>
+<div class="spread">
+<div class="copy">
+<div class="column">
+<div class="eyebrow" id="byline">Robotics &amp; AI engineer</div>
+<h1 id="headline"><span id="lead">Engineering</span><br class="break"> <em id="accent"><span id="baseline" aria-hidden="true"></span><span id="keyword">intelligence</span><canvas id="lettering" hidden aria-hidden="true"></canvas></em><br><span id="tail">into machines.</span></h1>
+<div id="writing" aria-live="polite" aria-atomic="true">
+<article id="opening" data-label="Robotics &amp; AI engineer">
+<p>I’m Sebastian, a mechatronics engineer from Mexico. I build robots and write the software they use to recognize objects, plan routes and move. I also deploy machine learning models at Newsela.</p>
+</article>
+<article id="intelligence" data-label="Siemens Research  /  Munich" hidden>
+<p>At Siemens, I worked with thousands of industrial component records. The same part often appeared under several names.</p>
+<p>I standardized the records and clustered similar descriptions using embeddings. That gave engineers a shortlist of possible duplicates to review.</p>
+<button class="inklink note" data-note="0">How I matched components</button>
+</article>
+<article id="assembly" data-label="Siemens Research  /  Munich" hidden>
+<p>I developed a planner that worked backwards from a finished CAD assembly. It searched for an order in which a robot could remove each part without hitting the others.</p>
+<p>Reversing those paths gave the robot a sequence for putting the product together.</p>
+<button class="inklink note" data-note="1">Inside the assembly planner</button>
+</article>
+<article id="actuation" data-label="Robot arm  /  Mechatronics" hidden>
+<p>I built a four-axis robot arm that could locate a die on a table, pick it up and place it at a target.</p>
+<p>I used OpenCV to locate the die and wrote an inverse kinematics solver in Python to convert its position into joint angles. An ESP32 controlled the servos.</p>
+<button class="inklink note" data-note="2">Inside the control loop</button>
+</article>
+<article id="perception" data-label="RoboMop  /  Sensor fusion" hidden>
+<p>For RoboMop, an autonomous floor cleaner, I worked on simultaneous localization and mapping (SLAM).</p>
+<p>I synchronized LiDAR scans with wheel encoder and inertial readings to track the robot’s position as it built a 2D map of the room.</p>
+<button class="inklink note" data-note="3">How RoboMop builds a map</button>
+</article>
+<article id="motion" data-label="RoboMop  /  Navigation" hidden>
+<p>I built RoboMop’s coverage planner to route the robot around obstacles and keep track of which areas still needed cleaning.</p>
+<p>I streamed the map over WebSockets to a React dashboard where operators could follow the robot and take control remotely.</p>
+<button class="inklink note" data-note="4">Planning a cleaning route</button>
+</article>
+</div>
+</div>
+</div>
+<div class="lab">
+<div id="plate" class="vectors" tabindex="0" role="group" aria-label="Drifting clusters of similar industrial components. Drag to rotate.">
+<div class="shade"></div>
+<svg class="draft" aria-hidden="true" viewBox="0 0 600 510" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="currentColor" stroke-width=".62">
+<circle cx="300" cy="255" r="202" stroke-dasharray="2 6"/>
+<path d="M21 255H581M300 16V494" stroke-dasharray="14 4 2 4"/>
+<path d="M43 58h14m-7-7v14m491-7h14m-7-7v14M43 452h14m-7-7v14m491-7h14m-7-7v14M105 336A210 210 0 0 1 227 58m245 317a210 210 0 0 1-102 78"/>
+</g></svg>
+<img hidden id="poster" src="folio.webp" decoding="sync" alt="A planetary drive in steel, white ceramic and cobalt glass with an engraved cutaway">
+<canvas id="model" aria-hidden="true"></canvas><canvas id="plot" aria-hidden="true"></canvas>
+<div hidden id="gauge" aria-hidden="true"><span></span></div>
+<div hidden class="ruler topMark" id="mark">A</div>
+<div id="driveData" class="mono" hidden><span>OUTPUT</span><b></b></div>
+</div>
+<div class="bench">
+<button type="button" id="play" aria-label="Pause rotation" title="Pause rotation"><svg width="17" height="17" viewBox="0 0 16 16"><path id="symbol" fill="currentColor" d="M3 2h3v12H3zm7 0h3v12h-3z"/></svg></button>
+<button type="button" id="advance" data-page="1">Explore my work</button>
+<button type="button" id="cutaway" hidden aria-pressed="false">Cutaway</button>
+<label hidden for="slide" id="caption">Separation</label>
+<input hidden type="range" min="0" max="100" value="28" step="1" id="slide">
+<output hidden for="slide" id="value">28%</output>
+<button id="reset" aria-label="Reset model and controls" title="Reset model and controls"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 20 20"><path d="M3 3v5h5M3 8a7.3 7.3 0 1 1 .8 6"/></svg></button>
+</div>
+<div class="mission" hidden><span class="mono" id="status"></span><label class="switch"><input type="checkbox" id="lidar" checked><i aria-hidden="true"></i>LiDAR</label></div>
+<div class="legend" hidden><span id="captionText"></span></div>
+</div>
+</div>
+<footer><span class="mono booktitle">Cobalt Mechanics</span>
+<nav aria-label="Chapters" id="chapters">
+<button data-page="1" aria-current="page">Intelligence</button><button data-page="2">Assembly</button><button data-page="3">Actuation</button><button data-page="4">Perception</button><button data-page="5">Motion</button>
+</nav>
+<span class="mono folio"><span id="pageNum">01</span> / 05</span>
+<div class="ribbon"></div></footer>
+</main>
+<noscript><p>Enable JavaScript to explore the component catalog and mechanisms.</p></noscript>
+<dialog id="sheet" aria-labelledby="sheetTitle"><button id="close" aria-label="Close notes">Close</button><section id="inside"></section></dialog>
+<script type="module" src="edition.js"></script>
+</body></html>

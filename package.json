@@ -4,9 +4,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview"
+    "dev": "node scripts/serve.cjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.cjs dist",
+    "standalone": "node scripts/standalone.cjs",
+    "test": "node scripts/standalone.cjs && node tests/journey-test.cjs && node tests/journey-test.cjs --desktop && node tests/embedding-test.mjs && node tests/affinity-test.mjs && node tests/drive-test.mjs"
   },
   "dependencies": {
     "gsap": "^3.12.5"

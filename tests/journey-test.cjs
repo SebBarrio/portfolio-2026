@@ -1,0 +1,70 @@
+const fs=require('fs'),assert=require('node:assert/strict'),source=fs.readFileSync('outputs/Cobalt-Type.html','utf8'),js=source.split('<script>')[1].split('</script>')[0]
+let next,now=0,ids={},cbs={},counts=[],mobile=!process.argv.includes('--desktop')
+let ctx=new Proxy({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:img=>{let clear=0;for(let i=3;i<img.data.length;i+=4)if(img.data[i]>8)clear++;counts.push(clear)},createLinearGradient:()=>({addColorStop(){}})},{get(t,k){return t[k]||(()=>{})}})
+function element(id=''){return {id,clientWidth:333,clientHeight:297,style:{setProperty(){}},classList:{toggle(){}},dataset:{},removeAttribute(k){delete this[k]},setAttribute(k,v){this[k]=v},addEventListener(){},replaceWith(node){ids['#'+node.id]=node},querySelector(){return element()},getContext(t){return t==='2d'?ctx:null},showModal(){this.open=true},close(){this.open=false;this.onclose?.()},setPointerCapture(){},getBoundingClientRect(){return {x:0,y:0,left:0,top:0,width:333,height:297}}}}
+let articles=['opening','intelligence','assembly','actuation','perception','motion'].map(element)
+let pages=articles.map((_,i)=>({...element(),dataset:{page:String(i)}}))
+let notes=articles.slice(1).map((_,i)=>({...element(),dataset:{note:String(i)}}))
+global.document={createElement:element,querySelector:s=>ids[s]??=element(),querySelectorAll:q=>q==='article'?articles:q==='[data-note]'?notes:q==='#chapters button'?pages.slice(1):pages,addEventListener(){},documentElement:{scrollHeight:6300}}
+global.window={addEventListener:(e,f)=>cbs[e]=f,scrollTo(o){global.scrollY=o.top;cbs.scroll?.()}}
+global.location={hash:''};global.innerHeight=900;global.scrollY=0
+global.matchMedia=q=>({matches:q.includes('reduced')?!mobile:mobile,addEventListener(){}})
+global.ResizeObserver=class {observe(){}}
+global.requestAnimationFrame=fn=>{next=fn;return 1}
+global.devicePixelRatio=1
+function step(n=1){for(let i=0;i<n;i++){now+=131;next(now)}}
+const warn=console.warn;console.warn=()=>{}
+new Function(js)()
+step(90);console.warn=warn
+assert.equal(ids['#pageNum'].textContent,'01')
+assert(counts.length>0&&counts.every(v=>v>1000),'Opening must render visible particles')
+assert(!ids['#advance'].hidden&&ids['#slide'].hidden)
+assert(!source.includes('id="comparison"')&&!source.includes('id="record"'))
+assert.equal(ids['#model'].style.opacity,0)
+console.log('verified idle field with no persistent labels')
+assert(!articles[0].hidden)
+assert.equal((source.match(/<h1[^>]*>/g)||[]).length,1)
+assert.equal((source.match(/<article /g)||[]).length,6)
+assert.equal((source.match(/<button data-page=/g)||[]).length,5)
+assert(!source.includes('id="vision"'))
+if(!mobile){
+ window.scrollTo({top:63});step(2);assert(!articles[1].hidden);assert.equal(ids['#model'].style.opacity,0)
+ window.scrollTo({top:0});step(2);assert(!articles[0].hidden)
+}
+for(let i=0;i<5;i++){
+ if(mobile)pages[i+1].onclick({preventDefault(){}})
+ else window.scrollTo({top:900*(i+1)})
+ step(mobile?32:2)
+ assert.equal(ids['#pageNum'].textContent,'0'+(i+1))
+ assert(!articles[i+1].hidden);assert.equal(ids['#keyword'].textContent,articles[i+1].id);assert.equal(pages[i+1]['aria-current'],'page')
+ notes[i].onclick();assert(ids['#sheet'].open);ids['#close'].onclick()
+ if(i===1){ids['#cutaway'].onclick();step();assert.equal(ids['#value'].textContent,'36%');assert(!ids['#gauge'].hidden);ids['#cutaway'].onclick();step()}
+ if(i>0&&i<4){
+ let input=ids['#slide'];input.value=66;input.oninput();step(2);assert.equal(ids['#value'].textContent,'66%')
+ ids['#reset'].onclick();step()
+ }
+ console.log('verified',articles[i+1].id)
+}
+assert(ids['.bench'].hidden&&!ids['.mission'].hidden)
+ids['#lidar'].onchange({target:{checked:false}});step()
+const plate=ids['#plate'],point={button:0,isPrimary:true,pointerId:1,clientX:174,clientY:138}
+plate.onpointerdown(point);plate.onpointerup(point);step()
+assert.equal(ids['#status'].textContent,'Visiting target')
+pages[0].onclick({preventDefault(){}});step(mobile?22:1)
+assert.equal(ids['#pageNum'].textContent,'01')
+assert(!ids['#advance'].hidden&&ids['#slide'].hidden)
+let frames=counts.length
+step(60);assert(counts.length>frames);assert.equal(ids['#model'].style.opacity,0);assert.equal(ids['#pageNum'].textContent,'01')
+if(mobile){
+ cbs.wheel({timeStamp:1000,deltaY:100});step(8)
+ assert(!articles[1].hidden)
+ global.scrollY=5400
+ cbs.touchstart({touches:[{clientX:55,clientY:220}]})
+ cbs.touchend({changedTouches:[{clientX:60,clientY:110}]})
+ step(32);assert.equal(scrollY,5400)
+ assert.equal(ids['#pageNum'].textContent,'02')
+}
+ids['#profile'].onclick();assert(ids['#sheet'].open);ids['#close'].onclick()
+ids['#contact'].onclick();assert(ids['#inside'].innerHTML.includes('mailto:'))
+console.log('OK',counts.length,'draws including point passes')
+
