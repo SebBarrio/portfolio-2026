@@ -43,25 +43,27 @@ assert.equal(ids['#byline'].textContent,'Robotics & AI engineer')
 assert(!source.includes('class="subhead mono"'),'The project label belongs above the headline')
 window.scrollTo({top:63});step(10)
 assert.equal(ids['#byline'].textContent,'Siemens Research  /  Munich')
-assert(!articles[0].hidden&&!articles[1].hidden,'The intro must stay visible when matching appears')
+assert(!articles[0].hidden&&!articles[1].hidden,'The intro must stay visible as the data project appears')
 assert.equal(ids['#model'].style.opacity,0)
 window.scrollTo({top:0});step(10)
 assert.equal(ids['#byline'].textContent,'Robotics & AI engineer')
 assert(!articles[0].hidden&&articles[1].hidden)
 // Track both faces of the detail panel without replacing the native button.
 function blueprintStub(){
- const nodes=Object.fromEntries(['.page-turn','.paper-fold','.turn-label','.leaf-count','.turn-status'].map(key=>[key,element()]))
+ const nodes=Object.fromEntries(['.page-turn','.paper-fold','.turn-status','.blueprint-pages'].map(key=>[key,element()]))
  const faces=[0,1].map(i=>({...element(),querySelector:q=>q==='svg'?{getAttribute:()=> 'diagram '+i}:{textContent:'figure '+i}}))
+ const copy=[element(),element()]
  const classes=new Set(),animations=[]
  const panel={...element(),classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)},
-  querySelector:s=>nodes[s],querySelectorAll:q=>{assert.equal(q,'.blueprint-page');return faces}}
- nodes['.page-turn'].matches=()=>false
- nodes['.paper-fold'].offsetWidth=mobile?39:46
+  querySelector:s=>nodes[s],querySelectorAll:q=>{if(q==='.project-body > *')return copy;assert.equal(q,'.blueprint-page');return faces}}
+ const corner=nodes['.paper-fold']
+ corner.offsetWidth=mobile?36:43
+ corner.getBoundingClientRect=()=>({width:corner.offsetWidth*1.3})
  faces[0].animate=nodes['.paper-fold'].animate=(frames,timing)=>{
   animations.push({frames,timing})
   return {finished:Promise.resolve()}
  }
- return {panel,nodes,faces,animations}
+ return {panel,nodes,faces,copy,animations}
 }
 assert.equal((source.match(/<em>&amp;<\/em>/g)||[]).length,2)
 async function checkTour(){
@@ -72,7 +74,7 @@ for(let i=0;i<5;i++){
  assert.equal(ids['#pageNum'].textContent,'0'+(i+1))
  assert(!articles[i+1].hidden);assert.equal(ids['#keyword'].textContent,articles[i+1].id);assert.equal(pages[i+1]['aria-current'],'page')
  assert.equal(articles[0].hidden,i!==0)
- const {panel,nodes,faces,animations}=blueprintStub()
+ const {panel,nodes,faces,copy,animations}=blueprintStub()
  ids['#inside .blueprint']=panel
  notes[i].onclick();assert(ids['#sheet'].open)
  assert.match(ids['#inside'].innerHTML,/<svg/)
@@ -83,7 +85,10 @@ for(let i=0;i<5;i++){
  assert.equal((markup.match(/role="img" aria-label="[^"]+"/g)||[]).length,2)
  const refs=Array.from(markup.matchAll(/\bid="([^"]+)"/g),m=>m[1])
  assert.equal(new Set(refs).size,refs.length)
- assert.match(markup,/<button type="button" class="page-turn" aria-controls="blueprint-pages"/)
+ assert.match(markup,/<button type="button" class="page-turn" aria-controls="blueprint-pages project-notes"/)
+ assert.doesNotMatch(markup,/turn the page|turn back|leaf-count|turn-label|01 \/ 02/i)
+ assert.equal((markup.match(/<dt class="mono">/g)||[]).length,3)
+ assert.match(markup,[/12 mm = 0.012 m/,/generate instructions with an LLM/,/Recognize die/,/K = P⁻/,/Feedforward \+ PI/][i])
  const turn=nodes['.page-turn']
  turn.focus()
  for(const back of [true,false]){
@@ -102,9 +107,10 @@ for(let i=0;i<5;i++){
   assert.equal(animations.length,0)
   assert(!panel.classList.contains('turning'))
   assert.deepEqual(faces.map(f=>f['aria-hidden']),back?['true','false']:['false','true'])
-  assert.equal(nodes['.turn-label'].textContent,back?'Turn back':'Turn the page')
-  assert.equal(nodes['.leaf-count'].textContent,back?'02 / 02':'01 / 02')
-  assert.match(nodes['.turn-status'].textContent,back?/Page 2 of 2.*diagram 1/:/Page 1 of 2.*diagram 0/)
+  assert.deepEqual(copy.map(f=>f['aria-hidden']),faces.map(f=>f['aria-hidden']))
+  assert.equal(panel.dataset.side,back?'back':'front')
+  assert.match(turn['aria-label'],back?/illustration/:/technical diagram/)
+  assert.match(nodes['.turn-status'].textContent,back?/diagram 1/:/diagram 0/)
   assert(turn.focused&&ids['#sheet'].open)
  }
  if(i===0){

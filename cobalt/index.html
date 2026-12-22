@@ -36,18 +36,18 @@
 </article>
 <article id="actuation" data-label="Robot arm  /  Mechatronics" hidden>
 <p>I built a four-axis robot arm that could locate a die on a table, pick it up and place it at a target.</p>
-<p>I used OpenCV to locate the die and wrote an inverse kinematics solver in Python to convert its position into joint angles. An ESP32 controlled the servos.</p>
+<p>I used OpenCV to recognize dice and find their centers. My Python inverse kinematics solver converted each target into joint angles for the ESP32 to send to the servos.</p>
 <button class="inklink note" data-note="2">Inside the control loop</button>
 </article>
 <article id="perception" data-label="RoboMop  /  Sensor fusion" hidden>
-<p>For RoboMop, an autonomous floor cleaner, I worked on simultaneous localization and mapping (SLAM).</p>
-<p>I synchronized LiDAR scans with wheel encoder and inertial readings to track the robot’s position as it built a 2D map of the room.</p>
-<button class="inklink note" data-note="3">How RoboMop builds a map</button>
+<p>On RoboMop, our autonomous floor cleaner, I combined wheel encoder readings with the IMU’s heading to track the robot between laser scans.</p>
+<p>We wrote the LiDAR driver from scratch. I used an extended Kalman filter to correct drift as SLAM built a map of the room.</p>
+<button class="inklink note" data-note="3">How I combined the sensors</button>
 </article>
 <article id="motion" data-label="RoboMop  /  Navigation" hidden>
-<p>I built RoboMop’s coverage planner to route the robot around obstacles and keep track of which areas still needed cleaning.</p>
-<p>I streamed the map over WebSockets to a React dashboard where operators could follow the robot and take control remotely.</p>
-<button class="inklink note" data-note="4">Planning a cleaning route</button>
+<p>I used A* to explore the room, then planned overlapping cleaning passes on the map RoboMop built. I used breadth-first search to reconnect paths around obstacles.</p>
+<p>To follow each path, the controller turned position estimates into wheel speeds and used encoder feedback to correct them.</p>
+<button class="inklink note" data-note="4">From map to motors</button>
 </article>
 </div>
 </div>
