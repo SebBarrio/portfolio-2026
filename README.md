@@ -21,7 +21,7 @@ The journey tests deliberately exercise the canvas fallback. Their WebGL context
 ## Editing
 
 - The introduction, project summaries and experience table live in `cobalt/index.html`. Edit the scroll behavior and profile in `cobalt/edition.js`.
-- Project notes, SVG blueprints and public evidence live in `cobalt/details.js` and `cobalt/details.css`. Use the folded corner to switch between each illustration and its technical diagram and implementation notes in `cobalt/process.js`. The experience table uses `cobalt/experience.css`. The header and favicon share `cobalt/monogram.svg`.
+- Project notes, SVG blueprints and public evidence live in `cobalt/details.js` and `cobalt/details.css`. The folded corner turns the entire spread. `cobalt/process.js` draws the full-width reverse, with native MathML set in the bundled STIX Two Math font. The experience table uses `cobalt/experience.css`. The header and favicon share `cobalt/monogram.svg`.
 - The layout uses `paper.css` and `edition.css`. The heading morph uses `type.js`.
 - The 3D sequence lives in `journey.js`. Its models, particle data and routes are illustrative portfolio studies. Drag to rotate, adjust Separation in Assembly, or select a destination on the Motion floor. Focus a scene and press Space to pause or resume. In Motion, use arrows and Enter to send the robot to a point.
 

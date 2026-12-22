@@ -1,4 +1,4 @@
-import {technicalPlates} from './process.js'
+import {technicalPlates,technicalPlate} from './process.js'
 
 // These are explanatory drawings. None of the dimensions, records or paths
 // below are measurements from the hardware or a customer's CAD files.
@@ -59,19 +59,19 @@ const projectSheets = [
   {
     credit: 'RoboMop · ITESM + dasVent', year: '2025',
     title: 'Sensor <em>fusion</em>',
-    lead: 'When a wheel slips, its encoder still counts the turn. I needed a way to tell how far RoboMop had actually moved.',
+    lead: 'A wheel encoder counts every turn, even when a wheel slips. How far did RoboMop actually move?',
     body: [
       'I estimated travel from the left and right encoders and used the inertial measurement unit (IMU) to correct the heading. That gave me a running estimate between scans.',
       'We wrote the RPLIDAR S2L driver from scratch. It checked five-byte packets, decoded angles and distances, and grouped readings by revolution.',
-      'I used simultaneous localization and mapping (SLAM) to estimate position and heading from the scans. An extended Kalman filter combined that estimate with the wheel and IMU readings.'
+      'I used particle SLAM to build a map and locate RoboMop in it. An extended Kalman filter combined that pose with the prediction from the encoders and IMU.'
     ],
-    label: 'One turn, three sensors',
-    alt: 'A plan view of RoboMop turning toward a corner. Arcs trace left and right wheel travel, the IMU measures yaw, and LiDAR rays reach two walls. The dotted pose is the estimate before correction.',
-    caption: 'The outer wheels travel farther in a turn. The IMU measures the change in heading. The walls give the laser scan a reference independent of wheel slip.',
-    drawing: sensorDrawing, height: 340,
+    label: 'RoboMop · sensor layout',
+    alt: 'Top view of RoboMop. The laser measures ranges to a wall, the IMU senses rotation, and an encoder on each side measures wheel travel.',
+    caption: 'Each encoder tracks one side of the chassis. The IMU measures yaw. A laser scan gives me distances to fixed surfaces like the wall above.',
+    drawing: sensorDrawing, height: 326,
     links: [
       ['LiDAR driver', robotSource+'sensors/lidar.py#L342-L400'],
-      ['Particle SLAM', robotSource+'slam/slam_manager.py#L333-L414'],
+      ['Particle SLAM', robotSource+'slam/slam_manager.py#L283-L306'],
       ['Pose filter', robotSource+'slam/pose_fusion.py#L233-L265']
     ]
   },
@@ -81,7 +81,7 @@ const projectSheets = [
     lead: 'I used the same SLAM map to answer two questions. Where should RoboMop explore next? Which strips of floor still need cleaning?',
     body: [
       'For exploration, I left room around obstacles for the chassis and used A* to reach the edge of known space. For cleaning, I swept free cells in alternating rows. When an obstacle split a row, I used breadth-first search to join the two sides.',
-      'I used pure pursuit to follow each path. The controller aimed ahead on the current segment, slowed in turns and checked the latest laser readings before commanding the motors.',
+      'I used pure pursuit to follow each path. Between map updates, a control thread tracked the route, checked laser readings and adjusted motor speeds at a target of 50 Hz.',
       'I streamed the map over WebSockets to a React dashboard so operators could follow the robot and take control.'
     ],
     label: 'Exploration and coverage',
@@ -99,56 +99,52 @@ const projectSheets = [
 
 export function projectDetail(n) {
   const sheet = projectSheets[n]
-  const method = technicalPlates[n]
   const references = sheet.links.map(([label, url]) =>
     `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
       <path d="M2 14 14 2M3 2h11v11" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>`
   ).join('')
-  const notes = method.notes.map(([name, text, equation]) => `<div>
-    <dt class="mono">${name}</dt>
-    <dd>${text}${equation ? `<span class="equation">${equation}</span>` : ''}</dd>
-  </div>`).join('')
   return `<div class="project-meta mono"><span>${sheet.credit}</span><span>${sheet.year}</span></div>
-    <div class="project-layout blueprint" data-side="front">
-      <div class="project-intro">
-        <h2 id="sheetTitle">${sheet.title}</h2>
-        <p>${sheet.lead}</p>
+    <div class="blueprint" id="blueprint-pages" data-side="front">
+      <svg width="0" height="0" aria-hidden="true" class="drawing-key">
+        <defs>
+          <pattern id="sectionLines" patternUnits="userSpaceOnUse" width="6" height="6">
+            <path d="M0 6 6 0" stroke="currentColor" stroke-width=".85" opacity=".8"/>
+          </pattern>
+        </defs>
+      </svg>
+      <div class="sheet-face overview" aria-hidden="false">
+        <div class="project-layout">
+          <div class="project-intro">
+            <h2 id="sheetTitle">${sheet.title}</h2>
+            <p>${sheet.lead}</p>
+          </div>
+          ${illustration(sheet)}
+          <div class="project-body">${sheet.body.map(p => `<p>${p}</p>`).join('')}</div>
+          <div class="project-links">${references}${sheet.authors ? `<small>${sheet.authors}</small>` : ''}</div>
+        </div>
       </div>
-      <div class="blueprint-pages" id="blueprint-pages">
-        ${blueprintPage(sheet,false)}${blueprintPage(method,true)}
-        <button type="button" class="page-turn" aria-controls="blueprint-pages project-notes" aria-label="Show technical diagram and notes">
-          <span class="paper-fold" aria-hidden="true"></span>
-        </button>
-        <span class="turn-status" role="status" aria-atomic="true"></span>
+      <div class="sheet-face technical" aria-hidden="true" inert>
+        ${technicalPlate(technicalPlates[n])}
       </div>
-      <div class="project-body" id="project-notes">
-        <div aria-hidden="false">${sheet.body.map(p => `<p>${p}</p>`).join('')}</div>
-        <dl aria-hidden="true">${notes}</dl>
-      </div>
-      <div class="project-links">${references}${sheet.authors ? `<small>${sheet.authors}</small>` : ''}</div>
+      <button type="button" class="page-turn" aria-controls="blueprint-pages" aria-label="Show technical diagram">
+        <span class="paper-fold" aria-hidden="true"></span>
+      </button>
+      <span class="turn-status" role="status" aria-atomic="true"></span>
     </div>`
 }
 
-function blueprintPage(page,second) {
+function illustration(page) {
   const height = page.height
-  const grid = second ? 'methodGrid' : 'drawingGrid'
-  const hatch = second ? 'mapHatch' : 'sectionLines'
-  return `<figure class="blueprint-page" aria-hidden="${second}">
+  return `<figure class="blueprint-page">
       <div class="mono">${page.label}</div>
       <svg viewBox="0 0 360 ${height}" role="img" aria-label="${page.alt}"
            fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
         <defs>
-          <pattern id="${grid}" patternUnits="userSpaceOnUse" width="15" height="15">
-            <path d="M15 0H0V15" opacity=".19" stroke-width="1"/>
+          <pattern id="drawingGrid" patternUnits="userSpaceOnUse" width="15" height="15">
+            <path d="M15 0H0V15" opacity=".16" stroke-width="1"/>
           </pattern>
-          <pattern id="${hatch}" patternUnits="userSpaceOnUse" width="6" height="6">
-            <path d="M0 6 6 0" stroke-width=".85" opacity=".8"/>
-          </pattern>
-          ${second?`<marker id="flowArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
-            <path class="solid" d="M0 0L8 4 0 8 2 4Z"/>
-          </marker>`:''}
         </defs>
-        <rect width="360" height="${height}" fill="url(#${grid})" stroke="none"/>
+        <rect width="360" height="${height}" fill="url(#drawingGrid)" stroke="none"/>
         <path d="M1 8V1H8M352 1h7v7M359 ${height-8}v7h-7M8 ${height-1}H1v-7M175 1h10m-5 0v5M175 ${height-1}h10m-5 0v-5M1 ${height/2}h5m348 0h5" opacity=".85"/>
         ${page.drawing()}
       </svg>
@@ -156,39 +152,35 @@ function blueprintPage(page,second) {
     </figure>`
 }
 
-// The figure and notes share their footprint with the reverse. The same
-// button keeps focus while the title and evidence links stay in place.
+// Both faces scroll inside the same frame. Only the paper moves, so the fold
+// stays within reach and the button keeps keyboard focus in either direction.
 export function bindBlueprint(panel, reducedMotion) {
-  const pages = panel.querySelectorAll('.blueprint-page')
-  const notes = panel.querySelectorAll('.project-body > *')
-  const drawing = panel.querySelector('.blueprint-pages')
+  const faces = panel.querySelectorAll('.sheet-face')
   const button = panel.querySelector('.page-turn')
   const corner = panel.querySelector('.paper-fold')
   const status = panel.querySelector('.turn-status')
-  let current = 0
   button.onclick = () => {
     if (panel.classList.contains('turning')) return
-    current = 1-current
-    panel.dataset.side = current ? 'back' : 'front'
-    for (const pair of [pages,notes]) {
-      pair[1-current].setAttribute('aria-hidden','true')
-      pair[current].setAttribute('aria-hidden','false')
+    const back = panel.dataset.side === 'front'
+    const next = faces[back ? 1 : 0]
+    const start = corner.getBoundingClientRect().width
+    panel.dataset.side = back ? 'back' : 'front'
+    for (const face of faces) {
+      face.inert = face !== next
+      face.setAttribute('aria-hidden', String(face !== next))
     }
-    button.setAttribute('aria-label',current ? 'Show illustration and project overview' : 'Show technical diagram and notes')
-    status.textContent = pages[current].querySelector('.mono').textContent + '. ' +
-      pages[current].querySelector('svg').getAttribute('aria-label')
-    if (reducedMotion.matches || !corner.animate) return
+    button.setAttribute('aria-label', back ? 'Show illustration and project overview' : 'Show technical diagram')
+    status.textContent = next.querySelector('h2').textContent
+    if (reducedMotion.matches || !corner.animate || !start) return
 
-    // Both the clip boundary and the underside travel along x + y = span - fold.
-    const span = drawing.clientWidth + drawing.clientHeight
-    const size = corner.offsetWidth
-    if (!size || !span) return
-    const start = corner.getBoundingClientRect().width || size
-    const clip = side => `polygon(0 0, ${side}px 0, 0 ${side}px)`
-    const timing = {duration:600, direction:current?'normal':'reverse', easing:'cubic-bezier(.44,.03,.25,1)'}
+    // At distance d from the lower right the crease is x + y = w + h - d.
+    // Clip the complete overview (including its white half) along this line.
+    const span = panel.clientWidth + panel.clientHeight
+    const clip = d => `polygon(0 0, ${span-d}px 0, 0 ${span-d}px)`
+    const timing = {duration: 760, direction: back ? 'normal' : 'reverse', easing: 'cubic-bezier(.44,.04,.24,1)'}
     panel.classList.add('turning')
-    const peel = pages[0].animate([{clipPath:clip(span-start)},{clipPath:clip(0)}], timing)
-    const fold = corner.animate([{transform:`scale(${start/size})`},{transform:`scale(${span/size})`}], timing)
+    const peel = faces[0].animate([start,span].map(d => ({clipPath:clip(d)})), timing)
+    const fold = corner.animate([start,span].map(d => ({width:d+'px', height:d+'px'})), timing)
     const stop = () => panel.classList.remove('turning')
     Promise.all([peel.finished,fold.finished]).then(stop,stop)
   }
@@ -292,7 +284,7 @@ function armDrawing() {
   return `
     <path d="M11 222H349M62 182V33M62 182H308M289 53V221" stroke-width=".95" stroke-dasharray="12 4 2 4" opacity=".65"/>
     <path d="M26 222v-10h72v10M34 212v-8h56v8M41 204v-22h42v22" fill="url(#sectionLines)"/>
-    <g class="lift-position" opacity=".5" stroke-dasharray="5 4">
+    <g class="lift-position" opacity=".36" stroke-dasharray="5 4">
       <path d="M62 182 127 40 289 72"/>
       <circle cx="127" cy="40" r="13"/><circle cx="289" cy="72" r="11"/>
       <g transform="translate(289 72)">${hand}</g>
@@ -300,9 +292,9 @@ function armDrawing() {
     ${link(62,182,157,60,22)}${link(157,60,289,156,20)}
     <g transform="translate(289 156)">${hand}</g>
     ${joint(62,182,20)}${joint(157,60,17)}${joint(289,156,12)}
-    <path d="M106 182a44 44 0 0 0-17-34M157 60l32-41M176 36a31 31 0 0 1 6 42"/>
-    <path d="M279 151l-13-7h-40M61 160 44 126H15M158 40V24h-34"/>
-    <text x="15" y="116">Shoulder</text><text x="76" y="28">Elbow</text>
+    <path d="M106 182a44 44 0 0 0-17-34M169 45l20-26M176 36a31 31 0 0 1 6 42"/>
+    <path d="M279 163l-14 7h-42M61 160 44 126H15M158 40V20h-20"/>
+    <text x="15" y="116">Shoulder</text><text x="88" y="23">Elbow</text>
     <text x="218" y="163">Wrist</text>
     <path d="M325 208V77l-4 9m4-9 4 9"/>
     <text x="307" y="63">Lift</text>
@@ -323,46 +315,39 @@ function armDrawing() {
 }
 
 function sensorDrawing() {
-  // The wheel paths share a center of rotation. Rays stop at the first wall.
-  const rays=Array.from({length:22},(_,i)=>{
-    const a=(-99+i*4.85)*Math.PI/180,dx=Math.cos(a),dy=Math.sin(a)
-    const range=Math.min(dx>0?139/dx:Infinity,dy<0?-128/dy:Infinity)
-    const x=180+range*dx,y=166+range*dy
-    return `<path d="M180 166L${x} ${y}" stroke-width=".9" opacity=".53"/>
-      <circle cx="${x}" cy="${y}" r="2.35" class="solid"/>`
+  // One plan view, with each callout terminating on its own piece of hardware.
+  const beams = Array.from({length:9}, (_,i) => {
+    const x = 76 + i*26
+    return `<path d="M180 124L${x} 32" opacity=".42" stroke-width="1"/>
+      <circle class="solid" cx="${x}" cy="32" r="2.4"/>`
   }).join('')
-  const outline=`<rect x="-42" y="-49" width="84" height="98" rx="19"/>`
-  const wheel=(x,y)=>`<g transform="translate(${x} ${y})">
-    <rect x="-6" y="-13" width="12" height="26" rx="2" class="ground"/>
-    <path d="M-5-8H5M-5-4H5M-5 0H5M-5 4H5M-5 8H5" stroke-width=".85"/>
+  const wheel = (x,y) => `<g transform="translate(${x} ${y})" class="ground">
+    <rect x="-9" y="-21" width="18" height="42" rx="4"/>
+    <path d="M-8-14H8M-8-7H8M-8 0H8M-8 7H8M-8 14H8" opacity=".65"/>
   </g>`
-  return `<path d="M113 38V29H328V208H319V38Z" fill="url(#sectionLines)"/>
-    ${rays}
-    <path d="M84.6 287A203 203 0 0 1 132.1 156.5M170.6 287A117 117 0 0 1 198 211.8" stroke-width="4" opacity=".25"/>
-    <path d="M84.6 287A203 203 0 0 1 132.1 156.5M170.6 287A117 117 0 0 1 198 211.8" stroke-width="1.7" stroke-dasharray="7 5" class="trace"/>
-    <g transform="translate(221 175) rotate(66)" opacity=".68" stroke-dasharray="4 5">${outline}</g>
-    <g transform="translate(165 184) rotate(40)">
-      <g class="ground">${outline}</g>
-      <rect x="-33" y="-40" width="66" height="80" rx="12"/>
-      ${wheel(-43,-20)}${wheel(43,-20)}${wheel(-43,20)}${wheel(43,20)}
-      <circle cy="-23.5" r="15"/><circle cy="-23.5" r="9"/><circle cy="-23.5" r="4" class="solid"/>
-      <rect x="-14" y="7" width="28" height="22" class="ground"/>
-      <path d="M-10 18h20M0 10v16M-4 14l4-4 4 4M-24 0H24"/>
+  return `
+    <path d="M57 32V24H303V32Z" fill="url(#sectionLines)"/>
+    ${beams}
+    <rect x="119" y="93" width="122" height="166" rx="26" class="ground" stroke-width="2"/>
+    <rect x="126" y="100" width="108" height="152" rx="19" opacity=".65"/>
+    ${wheel(116,131)}${wheel(244,131)}${wheel(116,221)}${wheel(244,221)}
+    <g transform="translate(180 124)">
+      <circle r="22"/><circle r="17"/><circle r="11"/><circle class="solid" r="4"/>
+      <path d="M-11 0H11M0-11V11" opacity=".7"/>
     </g>
-    <path d="M95 179V96M95 179l54-64" stroke-dasharray="5 4"/>
-    <path d="M95 129a50 50 0 0 1 32 12l-8-1m8 1-2-8" stroke-width="1.9"/>
-    <path d="M184 159 211 107H253M96 120 66 91H16M92 233 71 230H15M177 248 232 266H338"/>
-    <g>
-      <text x="13" y="82" class="node-name">IMU yaw</text>
-      <text x="13" y="221" class="node-name">Left wheel</text>
-      <text x="241" y="286" class="node-name">Right wheel</text>
+    <g transform="translate(180 180)">
+      <rect x="-18" y="-16" width="36" height="32" rx="3"/>
+      <path d="M-10 6H10l-4-4M10 6l-4 4M-8 9V-10l-4 4M-8-10l4 4"/>
+      <path d="M-25-5A26 26 0 0 1 17-20l-1-7m1 7-7 1"/>
     </g>
-    <rect x="191" y="84" width="93" height="22" stroke="none" class="ground"/>
-    <text x="196" y="100">LiDAR rays</text>
-    <path d="M21 316H54" stroke-dasharray="4 5"/>
-    <text x="60" y="321">Predicted</text>
-    <path d="M193 316H226" stroke-width="2"/>
-    <text x="232" y="321">Corrected</text>`
+    <path d="M125 221H235" stroke-dasharray="8 4 2 4" opacity=".6"/>
+    ${[144,216].map(x => `<g transform="translate(${x} 221)" class="ground">
+      <circle r="11"/><circle r="7" stroke-width="3" stroke-dasharray="1 3.4"/><circle r="2"/>
+    </g>`).join('')}
+    <path d="M200 113 242 80H336M162 180H93L73 160H23M144 233V282H216V233"/>
+    <text x="336" y="72" text-anchor="end" class="node-name">LiDAR</text>
+    <text x="23" y="152" class="node-name">IMU</text>
+    <text x="180" y="306" text-anchor="middle" class="node-name">Wheel encoders</text>`
 }
 
 function routeDrawing() {
@@ -381,7 +366,7 @@ function routeDrawing() {
       ${dot(22,70)}<circle cx="235" cy="49" r="5" class="ground"/>
       <path d="M69 66l9 4-9 4M210 76l10-4-4 10"/>
       <text x="11" y="32">Start</text>
-      <text x="276" y="56" class="formula">?</text>
+      <text x="276" y="56" class="node-name">?</text>
       <path d="M29 39 22 61M169 9V19"/><text x="175" y="14">Clearance</text>
     </g>
     <text class="node-name" x="24" y="190">Coverage · Connect the lanes</text>

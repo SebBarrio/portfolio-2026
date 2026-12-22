@@ -39,6 +39,8 @@ for(const id of ['play','reset','gauge','mark','cutaway','lidar','value','symbol
 assert(source.includes('id="experience"')&&source.includes('aria-label="Work experience"'))
 assert.equal((source.match(/type="range"/g)||[]).length,1)
 assert(source.includes('data:image/svg+xml;base64,'))
+assert.match(source,/url\(data:font\/woff2;base64,[^)]+\) format\('woff2'\)/)
+assert(!source.includes('url(STIXTwoMath.woff2)'))
 assert.equal(ids['#byline'].textContent,'Robotics & AI engineer')
 assert(!source.includes('class="subhead mono"'),'The project label belongs above the headline')
 window.scrollTo({top:63});step(10)
@@ -50,12 +52,12 @@ assert.equal(ids['#byline'].textContent,'Robotics & AI engineer')
 assert(!articles[0].hidden&&articles[1].hidden)
 // Track both faces of the detail panel without replacing the native button.
 function blueprintStub(){
- const nodes=Object.fromEntries(['.page-turn','.paper-fold','.turn-status','.blueprint-pages'].map(key=>[key,element()]))
- const faces=[0,1].map(i=>({...element(),querySelector:q=>q==='svg'?{getAttribute:()=> 'diagram '+i}:{textContent:'figure '+i}}))
- const copy=[element(),element()]
+ const nodes=Object.fromEntries(['.page-turn','.paper-fold','.turn-status'].map(key=>[key,element()]))
+ const faces=[0,1].map(i=>({...element(),querySelector:q=>{assert.equal(q,'h2');return {textContent:'heading '+i}}}))
  const classes=new Set(),animations=[]
- const panel={...element(),classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)},
-  querySelector:s=>nodes[s],querySelectorAll:q=>{if(q==='.project-body > *')return copy;assert.equal(q,'.blueprint-page');return faces}}
+ const panel={...element(),dataset:{side:'front'},clientWidth:1078,clientHeight:650,
+  classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)},
+  querySelector:s=>nodes[s],querySelectorAll:q=>{assert.equal(q,'.sheet-face');return faces}}
  const corner=nodes['.paper-fold']
  corner.offsetWidth=mobile?36:43
  corner.getBoundingClientRect=()=>({width:corner.offsetWidth*1.3})
@@ -63,7 +65,7 @@ function blueprintStub(){
   animations.push({frames,timing})
   return {finished:Promise.resolve()}
  }
- return {panel,nodes,faces,copy,animations}
+ return {panel,nodes,faces,animations}
 }
 assert.equal((source.match(/<em>&amp;<\/em>/g)||[]).length,2)
 async function checkTour(){
@@ -74,21 +76,25 @@ for(let i=0;i<5;i++){
  assert.equal(ids['#pageNum'].textContent,'0'+(i+1))
  assert(!articles[i+1].hidden);assert.equal(ids['#keyword'].textContent,articles[i+1].id);assert.equal(pages[i+1]['aria-current'],'page')
  assert.equal(articles[0].hidden,i!==0)
- const {panel,nodes,faces,copy,animations}=blueprintStub()
+ const {panel,nodes,faces,animations}=blueprintStub()
  ids['#inside .blueprint']=panel
  notes[i].onclick();assert(ids['#sheet'].open)
  assert.match(ids['#inside'].innerHTML,/<svg/)
  assert.match(ids['#inside'].innerHTML,/id="sheetTitle"/)
  assert.match(ids['#inside'].innerHTML,/href="https:\/\//)
  const markup=ids['#inside'].innerHTML
- assert.deepEqual(Array.from(markup.matchAll(/<figure class="blueprint-page" aria-hidden="(\w+)"/g),m=>m[1]),['false','true'])
- assert.equal((markup.match(/role="img" aria-label="[^"]+"/g)||[]).length,2)
+ assert.deepEqual(Array.from(markup.matchAll(/<div class="sheet-face \w+" aria-hidden="(\w+)"/g),m=>m[1]),['false','true'])
+ assert.equal((markup.match(/role="img" aria-label="[^"]+"/g)||[]).length,4)
  const refs=Array.from(markup.matchAll(/\bid="([^"]+)"/g),m=>m[1])
  assert.equal(new Set(refs).size,refs.length)
- assert.match(markup,/<button type="button" class="page-turn" aria-controls="blueprint-pages project-notes"/)
+ assert.match(markup,/<button type="button" class="page-turn" aria-controls="blueprint-pages"/)
  assert.doesNotMatch(markup,/turn the page|turn back|leaf-count|turn-label|01 \/ 02/i)
- assert.equal((markup.match(/<dt class="mono">/g)||[]).length,3)
- assert.match(markup,[/12 mm = 0.012 m/,/generate instructions with an LLM/,/Recognize die/,/K = P⁻/,/Feedforward \+ PI/][i])
+ assert.equal((markup.match(/<figure class="stage">/g)||[]).length,3)
+ const [overview,technical]=markup.split('<div class="sheet-face technical"')
+ assert.match(overview,/class="project-intro"[\s\S]+class="blueprint-page"[\s\S]+class="project-links"/)
+ assert.doesNotMatch(technical,/project-body|project-intro|project-links/)
+ if(i>=2)assert.match(technical,/<math display="block">/)
+ assert.match(markup,[/12 mm = 0.012 m/,/generate instructions with an LLM/,/Recognize the die/,/<mi>K<\/mi><mo>=<\/mo><msup><mi>P<\/mi>/,/Feedforward \+ PI/][i])
  const turn=nodes['.page-turn']
  turn.focus()
  for(const back of [true,false]){
@@ -102,15 +108,19 @@ for(let i=0;i<5;i++){
    const [peel,fold]=animations.splice(0)
    assert.equal(peel.timing.direction,back?'normal':'reverse')
    assert.deepEqual(peel.timing,fold.timing)
+   const span=panel.clientWidth+panel.clientHeight
+   assert.equal(fold.frames[1].width,span+'px','The crease must clear both columns')
+   assert.equal(fold.frames[1].height,span+'px')
+   assert.equal(peel.frames[1].clipPath,'polygon(0 0, 0px 0, 0 0px)')
    await new Promise(resolve=>setImmediate(resolve))
   }
   assert.equal(animations.length,0)
   assert(!panel.classList.contains('turning'))
   assert.deepEqual(faces.map(f=>f['aria-hidden']),back?['true','false']:['false','true'])
-  assert.deepEqual(copy.map(f=>f['aria-hidden']),faces.map(f=>f['aria-hidden']))
+  assert.deepEqual(faces.map(f=>f.inert),[back,!back])
   assert.equal(panel.dataset.side,back?'back':'front')
   assert.match(turn['aria-label'],back?/illustration/:/technical diagram/)
-  assert.match(nodes['.turn-status'].textContent,back?/diagram 1/:/diagram 0/)
+  assert.match(nodes['.turn-status'].textContent,back?/heading 1/:/heading 0/)
   assert(turn.focused&&ids['#sheet'].open)
  }
  if(i===0){
