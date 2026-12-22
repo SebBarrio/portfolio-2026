@@ -6,7 +6,7 @@ if(i<0)throw Error('Missing Three.js')
 const fields=three.slice(i+7,three.lastIndexOf('}')).split(',').map(f=>f.trim().split(' as ').reverse().join(':'))
 let js='const T=(()=>{'+three.slice(0,i)+'\nreturn {'+fields.join(',')+'}})();\n'
 function strip(f){return R(f).replace(/^(?:import .*|export \{.*)$/gm,'').replace(/^export /gm,'')}
-js+=['drive.js','studio.js','press.js','route.js','machines.js','embedding.js','atlas.js','samples.js','journey.js','ink.js','type.js','details.js'].map(strip).join('\n')+'\n;(()=>{\n'+strip('edition.js')+'\n})();'
+js+=['drive.js','studio.js','press.js','route.js','machines.js','embedding.js','atlas.js','samples.js','journey.js','ink.js','type.js','process.js','details.js'].map(strip).join('\n')+'\n;(()=>{\n'+strip('edition.js')+'\n})();'
 new Function(js)
 html=html.replace('<script type="module" src="edition.js"></script>',()=>'<script>\n'+js.replace(/<\/script/gi,'<\\/script')+'\n</script>')
 for(let [file,mime] of Object.entries({'monogram.svg':'image/svg+xml','folio.webp':'image/webp','Display.ttf':'font/ttf','Italic.ttf':'font/ttf','inter.woff2':'font/woff2','Sebastian-Barrio-CV.pdf':'application/pdf'})){

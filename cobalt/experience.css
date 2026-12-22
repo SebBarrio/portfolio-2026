@@ -30,11 +30,7 @@
   letter-spacing: -.042em;
   margin: 0 0 .6em -.025em;
 }
-#experience h3 .amp {
-  color: var(--blue);
-  font: 375 .8em/1 Inter, Helvetica, Arial, sans-serif;
-  letter-spacing: 0;
-}
+#experience h3 em { letter-spacing: -.04em }
 #experience strong { font-size: 1.08em; line-height: 1.35; font-weight: 580; letter-spacing: -.028em }
 #experience p { max-width: 61ch; margin: .42em 0 0; font: inherit; color: var(--text) }
 #experience small {

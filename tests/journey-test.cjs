@@ -48,6 +48,23 @@ assert.equal(ids['#model'].style.opacity,0)
 window.scrollTo({top:0});step(10)
 assert.equal(ids['#byline'].textContent,'Robotics & AI engineer')
 assert(!articles[0].hidden&&articles[1].hidden)
+// Track both faces of the detail panel without replacing the native button.
+function blueprintStub(){
+ const nodes=Object.fromEntries(['.page-turn','.paper-fold','.turn-label','.leaf-count','.turn-status'].map(key=>[key,element()]))
+ const faces=[0,1].map(i=>({...element(),querySelector:q=>q==='svg'?{getAttribute:()=> 'diagram '+i}:{textContent:'figure '+i}}))
+ const classes=new Set(),animations=[]
+ const panel={...element(),classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)},
+  querySelector:s=>nodes[s],querySelectorAll:q=>{assert.equal(q,'.blueprint-page');return faces}}
+ nodes['.page-turn'].matches=()=>false
+ nodes['.paper-fold'].offsetWidth=mobile?39:46
+ faces[0].animate=nodes['.paper-fold'].animate=(frames,timing)=>{
+  animations.push({frames,timing})
+  return {finished:Promise.resolve()}
+ }
+ return {panel,nodes,faces,animations}
+}
+assert.equal((source.match(/<em>&amp;<\/em>/g)||[]).length,2)
+async function checkTour(){
 for(let i=0;i<5;i++){
  if(mobile)pages[i+1].onclick({preventDefault(){}})
  else window.scrollTo({top:900*(i+1)})
@@ -55,11 +72,45 @@ for(let i=0;i<5;i++){
  assert.equal(ids['#pageNum'].textContent,'0'+(i+1))
  assert(!articles[i+1].hidden);assert.equal(ids['#keyword'].textContent,articles[i+1].id);assert.equal(pages[i+1]['aria-current'],'page')
  assert.equal(articles[0].hidden,i!==0)
+ const {panel,nodes,faces,animations}=blueprintStub()
+ ids['#inside .blueprint']=panel
  notes[i].onclick();assert(ids['#sheet'].open)
  assert.match(ids['#inside'].innerHTML,/<svg/)
  assert.match(ids['#inside'].innerHTML,/id="sheetTitle"/)
  assert.match(ids['#inside'].innerHTML,/href="https:\/\//)
- ids['#close'].onclick()
+ const markup=ids['#inside'].innerHTML
+ assert.deepEqual(Array.from(markup.matchAll(/<figure class="blueprint-page" aria-hidden="(\w+)"/g),m=>m[1]),['false','true'])
+ assert.equal((markup.match(/role="img" aria-label="[^"]+"/g)||[]).length,2)
+ const refs=Array.from(markup.matchAll(/\bid="([^"]+)"/g),m=>m[1])
+ assert.equal(new Set(refs).size,refs.length)
+ assert.match(markup,/<button type="button" class="page-turn" aria-controls="blueprint-pages"/)
+ const turn=nodes['.page-turn']
+ turn.focus()
+ for(const back of [true,false]){
+  turn.onclick()
+  const dialog=ids['#sheet']
+  dialog.getBoundingClientRect=()=>({left:20,right:350,top:20,bottom:680})
+  dialog.onclick({target:turn,detail:0,clientX:0,clientY:0})
+  if(mobile){
+   assert(panel.classList.contains('turning'))
+   turn.onclick() // Ignore a second click while the crease moves.
+   const [peel,fold]=animations.splice(0)
+   assert.equal(peel.timing.direction,back?'normal':'reverse')
+   assert.deepEqual(peel.timing,fold.timing)
+   await new Promise(resolve=>setImmediate(resolve))
+  }
+  assert.equal(animations.length,0)
+  assert(!panel.classList.contains('turning'))
+  assert.deepEqual(faces.map(f=>f['aria-hidden']),back?['true','false']:['false','true'])
+  assert.equal(nodes['.turn-label'].textContent,back?'Turn back':'Turn the page')
+  assert.equal(nodes['.leaf-count'].textContent,back?'02 / 02':'01 / 02')
+  assert.match(nodes['.turn-status'].textContent,back?/Page 2 of 2.*diagram 1/:/Page 1 of 2.*diagram 0/)
+  assert(turn.focused&&ids['#sheet'].open)
+ }
+ if(i===0){
+  ids['#sheet'].onclick({target:ids['#sheet'],clientX:7,clientY:55})
+  assert(!ids['#sheet'].open)
+ }else ids['#close'].onclick()
  const input=ids['#slide']
  assert.equal(input.hidden,i!==1)
  if(i===1){
@@ -88,4 +139,5 @@ ids['#close'].onclick()
 ids['#profile'].onclick();assert(ids['#sheet'].open);ids['#close'].onclick()
 ids['#contact'].onclick();assert(ids['#inside'].innerHTML.includes('mailto:'))
 console.log('OK',counts.length,'draws including point passes')
-
+}
+checkTour().catch(error=>{console.error(error);process.exitCode=1})

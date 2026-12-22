@@ -1,4 +1,4 @@
-import {projectDetail} from './details.js'
+import {projectDetail,bindBlueprint} from './details.js'
 import {journey} from './journey.js'
 import {plotter} from './ink.js'
 import {studio} from './studio.js'
@@ -23,7 +23,10 @@ const notes=[
 ]
 function openSheet(n){
  sheet.classList.toggle('project-sheet',n<5)
- if(n<5)$('#inside').innerHTML=projectDetail(n)
+ if(n<5){
+  $('#inside').innerHTML=projectDetail(n)
+  bindBlueprint($('#inside .blueprint'),still)
+ }
  else{
  let [name,title,a,b,c]=notes[n-5]
  $('#inside').innerHTML='<div class="mono">'+name+'</div><h2 id="sheetTitle">'+title+'</h2><p>'+a+'</p><p>'+b+'</p><p class="exhibit">'+c+'</p>'
@@ -33,7 +36,12 @@ function openSheet(n){
 for(let b of all('[data-note]'))b.onclick=()=>openSheet(Number(b.dataset.note))
 $('#profile').onclick=()=>openSheet(5);$('#contact').onclick=$('#cv-contact').onclick=()=>openSheet(6)
 $('#close').onclick=()=>sheet.close()
-sheet.onclick=e=>{let r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close()}
+sheet.onclick=e=>{
+ // A keyboard click on the fold can have coordinates (0, 0).
+ if(e.target!==sheet)return
+ const r=sheet.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close()
+}
 sheet.onclose=()=>{prev=0;wake()}
 const descriptions=['Clusters of synthetic engineering attributes. Hover over a dot to compare two labels','Illustrative exploded view of a planetary actuator','Four-axis robotic arm','LiDAR and scanned robot arm','RoboMop navigation floor']
 let page=-1,progress=0,desired=0,running=!still.matches,raf=0,prev=0,manual=null,engine,soft=false,sizeDirty=true,quality=1.58,slow=0

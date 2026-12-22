@@ -11,7 +11,7 @@ Use Node.js 20 or later from the repository root. The Cobalt scripts use only No
 | Command | Result |
 | --- | --- |
 | `npm run dev` | Serve the editable portfolio at http://127.0.0.1:8194/ |
-| `npm test` | Check navigation, fallback rendering, clustering, replay and robot motion |
+| `npm test` | Check navigation, blueprint turns, fallback rendering, clustering, replay and robot motion |
 | `npm run build` | Copy the static site into `dist/` for GitHub Pages |
 | `npm run preview` | Serve the built site on the same local port |
 | `npm run standalone` | Create an offline copy at `outputs/Cobalt-Type.html` |
@@ -21,7 +21,7 @@ The journey tests deliberately exercise the canvas fallback. Their WebGL context
 ## Editing
 
 - The introduction, project summaries and experience table live in `cobalt/index.html`. Edit the scroll behavior and profile in `cobalt/edition.js`.
-- Project notes, SVG blueprints and public evidence live in `cobalt/details.js` and `cobalt/details.css`. The experience table uses `cobalt/experience.css`. The header and favicon share `cobalt/monogram.svg`.
+- Project notes, SVG blueprints and public evidence live in `cobalt/details.js` and `cobalt/details.css`. Use the folded corner to switch between each illustration and its technical diagram in `cobalt/process.js`. The experience table uses `cobalt/experience.css`. The header and favicon share `cobalt/monogram.svg`.
 - The layout uses `paper.css` and `edition.css`. The heading morph uses `type.js`.
 - The 3D sequence lives in `journey.js`. Its models, particle data and routes are illustrative portfolio studies. Drag to rotate, adjust Separation in Assembly, or select a destination on the Motion floor. Focus a scene and press Space to pause or resume. In Motion, use arrows and Enter to send the robot to a point.
 

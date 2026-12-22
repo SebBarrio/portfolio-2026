@@ -1,3 +1,5 @@
+import {technicalPlates} from './process.js'
+
 // These are explanatory drawings. None of the dimensions, records or paths
 // below are measurements from the hardware or a customer's CAD files.
 const projectSheets = [
@@ -100,27 +102,88 @@ export function projectDetail(n) {
         <h2 id="sheetTitle">${sheet.title}</h2>
         <p>${sheet.lead}</p>
       </div>
-      <figure class="blueprint">
-        <div class="mono"><span>Fig. ${number}</span><span>${sheet.label}</span></div>
-        <svg viewBox="0 0 360 270" role="img" aria-label="${sheet.alt}"
-             fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
-          <defs>
-            <pattern id="drawingGrid" patternUnits="userSpaceOnUse" width="15" height="15">
-              <path d="M15 0H0V15" opacity=".19" stroke-width="1"/>
-            </pattern>
-            <pattern id="sectionLines" patternUnits="userSpaceOnUse" width="6" height="6">
-              <path d="M0 6 6 0" stroke-width=".85" opacity=".8"/>
-            </pattern>
-          </defs>
-          <rect width="360" height="270" fill="url(#drawingGrid)" stroke="none"/>
-          <path d="M1 8V1H8M352 1h7v7M359 262v7h-7M8 269H1v-7M175 1h10m-5 0v5M175 269h10m-5 0v-5M1 135h5m348 0h5" opacity=".85"/>
-          ${sheet.drawing()}
-        </svg>
-        <figcaption>${sheet.caption}</figcaption>
-      </figure>
+      ${projectBlueprint(n, number)}
       <div class="project-body">${sheet.body.map(p => `<p>${p}</p>`).join('')}</div>
       <div class="project-links">${references}${sheet.authors ? `<small>${sheet.authors}</small>` : ''}</div>
     </div>`
+}
+
+function projectBlueprint(n, number) {
+  const example = projectSheets[n]
+  const method = technicalPlates[n]
+  const face = (page,second) => {
+    const height = second ? 300 : 270
+    const grid = second ? 'methodGrid' : 'drawingGrid'
+    const hatch = second ? 'mapHatch' : 'sectionLines'
+    return `<figure class="blueprint-page" aria-hidden="${second}">
+      <div class="mono"><span>Fig. ${number}${second?'B':'A'}</span><span>${page.label}</span></div>
+      <svg viewBox="0 0 360 ${height}" role="img" aria-label="${page.alt}"
+           fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+        <defs>
+          <pattern id="${grid}" patternUnits="userSpaceOnUse" width="15" height="15">
+            <path d="M15 0H0V15" opacity=".19" stroke-width="1"/>
+          </pattern>
+          <pattern id="${hatch}" patternUnits="userSpaceOnUse" width="6" height="6">
+            <path d="M0 6 6 0" stroke-width=".85" opacity=".8"/>
+          </pattern>
+          ${second?`<marker id="flowArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+            <path class="solid" d="M0 0L8 4 0 8 2 4Z"/>
+          </marker>`:''}
+        </defs>
+        <rect width="360" height="${height}" fill="url(#${grid})" stroke="none"/>
+        <path d="M1 8V1H8M352 1h7v7M359 ${height-8}v7h-7M8 ${height-1}H1v-7M175 1h10m-5 0v5M175 ${height-1}h10m-5 0v-5M1 ${height/2}h5m348 0h5" opacity=".85"/>
+        ${page.drawing()}
+      </svg>
+      <figcaption>${page.caption}</figcaption>
+    </figure>`
+  }
+  return `<div class="blueprint">
+    <div class="blueprint-pages" id="blueprint-pages">${face(example,false)}${face(method,true)}</div>
+    <span class="leaf-count mono" aria-hidden="true">01 / 02</span>
+    <button type="button" class="page-turn" aria-controls="blueprint-pages" aria-label="Turn the page to see how it works">
+      <span class="turn-label">Turn the page</span>
+      <span class="paper-fold" aria-hidden="true"></span>
+    </button>
+    <span class="turn-status" role="status" aria-atomic="true"></span>
+  </div>`
+}
+
+// Both pages share one grid cell so the longer one reserves its height.
+// The same native button stays focused for the return trip.
+export function bindBlueprint(panel, reducedMotion) {
+  const pages = panel.querySelectorAll('.blueprint-page')
+  const button = panel.querySelector('.page-turn')
+  const corner = panel.querySelector('.paper-fold')
+  const label = panel.querySelector('.turn-label')
+  const count = panel.querySelector('.leaf-count')
+  const status = panel.querySelector('.turn-status')
+  let current = 0
+  button.onclick = () => {
+    if (panel.classList.contains('turning')) return
+    current = 1-current
+    const page = pages[current]
+    pages[1-current].setAttribute('aria-hidden','true')
+    page.setAttribute('aria-hidden','false')
+    label.textContent = current ? 'Turn back' : 'Turn the page'
+    count.textContent = current ? '02 / 02' : '01 / 02'
+    button.setAttribute('aria-label',current ? 'Turn back to the illustration' : 'Turn the page to see how it works')
+    status.textContent = `Page ${current+1} of 2. ${page.querySelector('.mono span:last-child').textContent}. ${page.querySelector('svg').getAttribute('aria-label')}`
+    if (reducedMotion.matches || !corner.animate) return
+
+    // The crease runs along x + y = width + height - fold. The reflected
+    // corner grows from the lower right along exactly the same diagonal.
+    const span = panel.clientWidth + panel.clientHeight
+    const size = corner.offsetWidth
+    if (!size || !span) return
+    const start = size * (button.matches(':hover,:focus-visible') ? 1.18 : 1)
+    const clip = side => `polygon(0 0, ${side}px 0, 0 ${side}px)`
+    const timing = {duration:620, direction:current?'normal':'reverse', easing:'cubic-bezier(.44,.03,.25,1)'}
+    panel.classList.add('turning')
+    const peel = pages[0].animate([{clipPath:clip(span-start)},{clipPath:clip(0)}], timing)
+    const fold = corner.animate([{transform:`scale(${start/size})`},{transform:`scale(${span/size})`}], timing)
+    const stop = () => panel.classList.remove('turning')
+    Promise.all([peel.finished,fold.finished]).then(stop,stop)
+  }
 }
 
 function attributeDrawing() {

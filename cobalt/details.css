@@ -110,19 +110,103 @@
   line-height: 1.4;
   margin-top: 2px;
 }
+/* Both diagrams reserve the same space, even when the captions wrap. */
 #sheet.project-sheet .blueprint {
+  --fold: 46px;
+  --foot: 63px;
   grid-area: drawing;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--paper);
+  background: var(--blue);
+}
+#sheet.project-sheet .blueprint-pages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+#sheet.project-sheet .blueprint-page {
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
+  min-width: 0;
   margin: 0;
-  padding: var(--gutter);
+  padding: var(--gutter) var(--gutter) var(--foot);
   background: var(--blue);
-  color: var(--paper);
 }
-#sheet.project-sheet .blueprint .mono {
+#sheet.project-sheet .blueprint-page[aria-hidden="true"] { visibility: hidden; pointer-events: none }
+#sheet.project-sheet .turning .blueprint-page { visibility: visible }
+#sheet.project-sheet .turning .blueprint-page:first-child { z-index: 1 }
+#sheet.project-sheet .blueprint .leaf-count {
+  position: absolute;
+  bottom: 0;
+  left: var(--gutter);
+  height: var(--foot);
+  display: flex;
+  align-items: center;
+  color: inherit;
+  font-size: .75rem;
+  letter-spacing: .06em;
+}
+#sheet.project-sheet .page-turn {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: var(--foot);
+  padding: 0 calc(var(--fold) + 1rem) 0 .75rem;
+  font: italic 1.12rem/1 CaslonI, Georgia, serif;
+  color: inherit;
+  letter-spacing: -.025em;
+}
+#sheet.project-sheet .page-turn:focus-visible { outline: 2px solid currentColor; outline-offset: -5px }
+#sheet.project-sheet .turn-label { border-bottom: 1px solid #ffffff80; padding-block: .22em }
+#sheet.project-sheet .page-turn:is(:hover,:focus-visible) .turn-label { border-color: currentColor }
+/* The paper under the cut and the turned underside share a diagonal. */
+#sheet.project-sheet .page-turn::before,
+#sheet.project-sheet .paper-fold {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: var(--fold);
+  height: var(--fold);
+  transform-origin: right bottom;
+  transition: transform .26s cubic-bezier(.25,.8,.2,1);
+  pointer-events: none;
+}
+#sheet.project-sheet .page-turn::before {
+  background: var(--paper);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+#sheet.project-sheet .paper-fold {
+  background: linear-gradient(135deg, #8ca4f2 0%, #c9d8ff 25%, #f7f9ff 42%, #90a6f2 50%);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+#sheet.project-sheet .page-turn:is(:hover,:focus-visible)::before,
+#sheet.project-sheet .page-turn:is(:hover,:focus-visible) .paper-fold { transform: scale(1.18) }
+#sheet.project-sheet .turning .page-turn::before,
+#sheet.project-sheet .turning .turn-label,
+#sheet.project-sheet .turning .leaf-count { opacity: 0 }
+#sheet.project-sheet .turning .paper-fold { transition: none }
+#sheet.project-sheet .turn-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  #sheet.project-sheet .page-turn::before, #sheet.project-sheet .paper-fold { transition: none }
+}
+#sheet.project-sheet .blueprint-page .mono {
   width: 100%;
   color: inherit;
   display: flex;
@@ -133,7 +217,7 @@
   letter-spacing: .067em;
   text-align: right;
 }
-#sheet.project-sheet .blueprint .mono span:first-child {white-space: nowrap}
+#sheet.project-sheet .blueprint-page .mono span:first-child {white-space: nowrap}
 #sheet.project-sheet .blueprint svg {
   display: block;
   width: 100%;
@@ -143,6 +227,7 @@
 #sheet.project-sheet .blueprint text {
   font: 14px Consolas, 'Courier New', monospace;
 }
+#sheet.project-sheet .blueprint .node-name {font: 540 15px Inter, Helvetica, sans-serif; letter-spacing: -.02em}
 #sheet.project-sheet .blueprint :is(text,.solid) {fill: currentColor; stroke: none}
 #sheet.project-sheet .blueprint .ground {fill: var(--blue)}
 #sheet.project-sheet .blueprint .cutout {stroke: var(--blue)}
@@ -170,8 +255,9 @@
   #sheet.project-sheet .project-intro {padding-block: 26px 22px}
   #sheet.project-sheet #sheetTitle {font-size: clamp(2.37rem, 9.5vw, 3.35rem); margin-bottom: 14px}
   #sheet.project-sheet .project-meta {font-size: .71rem; letter-spacing: .04em; padding-right: 103px}
-  #sheet.project-sheet .blueprint {gap: 15px; padding-block: 22px}
-  #sheet.project-sheet .blueprint .mono {font-size: .7rem}
+  #sheet.project-sheet .blueprint { --fold: 39px; --foot: 56px }
+  #sheet.project-sheet .blueprint-page { gap: 15px; padding-top: 22px }
+  #sheet.project-sheet .blueprint-page .mono {font-size: .7rem}
   #sheet.project-sheet .blueprint figcaption {padding-top: 12px}
   #sheet.project-sheet .project-body {padding-top: 5px}
   #sheet.project-sheet .project-links {margin-top: 19px}
