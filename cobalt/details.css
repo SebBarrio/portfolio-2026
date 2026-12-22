@@ -191,109 +191,6 @@
 }
 #sheet.project-sheet :is(.blueprint-page,.technical) ::selection { color: var(--blue); background: var(--paper) }
 
-/* One drawing surface from edge to edge. Stages share drawing, equation
-   and caption baselines and reflow in reading order on narrow screens. */
-#sheet.project-sheet .plate {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(18px,3.5vh,36px);
-  padding: var(--gutter);
-  min-height: 100%;
-}
-#sheet.project-sheet .plate-heading {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
-#sheet.project-sheet .plate-heading h2 {
-  font-size: clamp(2.65rem,4.5vw,3.65rem);
-  margin: 0;
-  line-height: 1;
-}
-#sheet.project-sheet .plate-heading em { color: inherit; letter-spacing: -.05em }
-#sheet.project-sheet .plate-heading .mono { flex: 1 }
-#sheet.project-sheet .stages {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  grid-template-rows: auto 1fr auto auto;
-  column-gap: 4%;
-  flex: 1;
-  padding: 0 1.5%;
-}
-#sheet.project-sheet .stages::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  grid-area: 1 / 1 / 4 / -1;
-  inset: 0 -1.55%;
-  border-top: 1px solid #fbfaf654;
-  border-bottom: 1px solid #fbfaf68c;
-  --grid-line: #fbfaf618;
-  background-image: linear-gradient(90deg,var(--grid-line) 1px,transparent 1px),
-                    linear-gradient(var(--grid-line) 1px,transparent 1px);
-  background-size: 18px 18px;
-  background-position: center top;
-}
-#sheet.project-sheet .stage {
-  display: grid;
-  grid-template-rows: subgrid;
-  grid-row: 1 / -1;
-  min-width: 0;
-  margin: 0;
-  text-align: center;
-  text-wrap: balance;
-}
-#sheet.project-sheet .stage h3 {
-  padding-top: 24px;
-  font: 510 1.08rem/1.25 Inter,Helvetica,sans-serif;
-  letter-spacing: -.026em;
-}
-#sheet.project-sheet .stage-art {
-  display: grid;
-  position: relative;
-  place-items: center;
-  padding-block: 12px;
-}
-#sheet.project-sheet .stage-art svg { display: block; width: 100%; max-width: 335px }
-#sheet.project-sheet .stage:not(:last-child) .stage-art::after {
-  content: '';
-  position: absolute;
-  left: 102.5%;
-  width: 8%;
-  height: 11px;
-  background: currentColor;
-  clip-path: polygon(0 44%,76% 44%,64% 0,100% 50%,64% 100%,76% 56%,0 56%);
-}
-#sheet.project-sheet .result {
-  display: grid;
-  place-content: center;
-  gap: 8px;
-  padding-bottom: 24px;
-  line-height: 1.3;
-}
-#sheet.project-sheet math {
-  font-family: 'STIX Two Math', 'Cambria Math', math;
-  font-size: clamp(1.23rem,2.05vw,1.65rem);
-  letter-spacing: normal;
-}
-#sheet.project-sheet .stage figcaption var {
-  font: 1.18em/1 'STIX Two Math', 'Cambria Math', math;
-}
-#sheet.project-sheet .result strong {
-  font: 400 clamp(1.6rem,2.65vw,2.2rem)/1.15 Caslon,Georgia,serif;
-  letter-spacing: -.025em;
-}
-#sheet.project-sheet .stage figcaption {
-  text-align: left;
-  padding-top: 18px;
-  font-size: .9375rem;
-  letter-spacing: -.012em;
-  line-height: 1.48;
-  text-wrap: pretty;
-}
-
 /* The clipping line and this underside have the same diagonal. Capping
    the fold depth keeps a wide sheet from becoming a screen-sized triangle. */
 #sheet.project-sheet .page-turn {
@@ -362,7 +259,7 @@
   }
   #sheet.project-sheet .blueprint:not(.turning) .page-turn:is(:hover,:focus-visible)::before,
   #sheet.project-sheet .blueprint:not(.turning) .page-turn:is(:hover,:focus-visible) .paper-fold { transform: scale(1.3) }
-  #sheet.project-sheet .sheet-face:is(:hover,:focus-within) .trace { animation: trace-path 2.2s linear infinite }
+  #sheet.project-sheet .overview:is(:hover,:focus-within) .trace { animation: trace-path 2.2s linear infinite }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   #sheet.project-sheet :is(.retainers,.lift-position) { transition: transform .6s ease, opacity .6s ease }
@@ -375,8 +272,6 @@
   #sheet.project-sheet .blueprint-page { gap: 14px }
   #sheet.project-sheet .blueprint-page svg { max-width: min(445px, 53vh) }
   #sheet.project-sheet .project-links { margin-top: 18px; padding-top: 7px; column-gap: 18px }
-  #sheet.project-sheet .plate { gap: 18px }
-  #sheet.project-sheet .stage h3 { padding-top: 17px }
 }
 @media (max-width: 840px) {
   #sheet.project-sheet {
@@ -399,32 +294,9 @@
   #sheet.project-sheet .blueprint-page figcaption {padding-top: 12px}
   /* Leave the tips of text lines clear of the floating corner. */
   #sheet.project-sheet .project-body { padding-top: 5px; padding-right: max(var(--gutter), 40px) }
-  #sheet.project-sheet .project-links, #sheet.project-sheet .stage figcaption,
+  #sheet.project-sheet .project-links,
   #sheet.project-sheet .blueprint-page figcaption { padding-right: max(0px, 40px - var(--gutter)) }
   #sheet.project-sheet .project-links {margin-top: 19px; padding-bottom: 44px; column-gap: 16px}
-  #sheet.project-sheet .plate { gap: 20px; padding-bottom: 54px }
-  #sheet.project-sheet .plate-heading {flex-direction: column-reverse; align-items: stretch; gap: 16px}
-  #sheet.project-sheet .plate-heading h2 { font-size: clamp(2.18rem,9vw,3rem) }
-  #sheet.project-sheet .stages { display: block; padding: 0 }
-  #sheet.project-sheet .stages::before { inset: 0; border-bottom: 0 }
-  #sheet.project-sheet .stage { display: block }
-  #sheet.project-sheet .stage h3 { padding-top: 22px }
-  #sheet.project-sheet .stage:not(:last-child)::after {
-    content: '↓';
-    display: block;
-    background: var(--blue);
-    font-size: 1.45rem;
-    padding-block: 6px;
-  }
-  #sheet.project-sheet .stage-art svg { max-width: 296px }
-  #sheet.project-sheet .stage:not(:last-child) .stage-art::after { display: none }
-  #sheet.project-sheet .stage figcaption {
-    background: var(--blue);
-    padding-top: 14px;
-    border-top: 1px solid #fbfaf666;
-  }
-  #sheet.project-sheet .result { padding-bottom: 18px }
-  #sheet.project-sheet math { font-size: clamp(1.2rem,6vw,1.55rem) }
 }
 @media (max-width: 460px) {
   #sheet.project-sheet .project-meta span + span {display: none}

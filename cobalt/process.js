@@ -1,197 +1,303 @@
-// Three connected views share one drafting grid. Each view keeps its own
-// coordinate system so the drawing can also be read vertically on a phone.
-export function technicalPlate({title,label,stages}) {
+// Each plate has its own reading order. The small drawings have independent
+// viewBoxes so text and equations stay readable when the page stacks.
+export const technicalPlates = [
+  {title:'From text to <em>attributes</em>', label:'Synthetic switchgear records', draw:attributePipeline},
+  {title:'Finding the <em>assembly order</em>', label:'Siemens NX · sequence search', draw:sequenceSearch},
+  {title:'From pixels to <em>joint angles</em>', label:'OpenCV · Python · ESP32', draw:armControl},
+  {title:'Pose <em>estimation</em>', label:'RoboMop · sensor fusion', draw:poseFusion},
+  {title:'From path to <em>wheel speeds</em>', label:'RoboMop · navigation', draw:controlLoops}
+]
+
+export function technicalPlate({title,label,draw}) {
   return `<div class="plate">
     <div class="plate-heading"><h2>${title}</h2><div class="mono">${label}</div></div>
-    <div class="stages">${stages.map(({name,alt,draw,result,caption}) => `
-      <figure class="stage">
-        <h3>${name}</h3>
-        <div class="stage-art">
-          <svg viewBox="0 0 280 190" role="img" aria-label="${alt}"
-               fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-            ${draw()}
-          </svg>
-        </div>
-        <div class="result">${result}</div>
-        <figcaption>${caption}</figcaption>
-      </figure>`).join('')}
-    </div>
+    ${draw()}
   </div>`
 }
 
-// Keep operators and fractions as native MathML, including in the offline copy.
+function sketch(alt,content,width=280,height=190) {
+  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${alt}"
+    fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+    ${content}
+  </svg>`
+}
+
+// The static line carries the information. A second stroke follows its
+// direction on hover or focus, including when the browser is offline.
+function signal(d,delay=0) {
+  return `<path d="${d}" pathLength="100" class="signal" style="--delay:${delay}ms"/>`
+}
+
+function study(name,kind,body) {
+  return `<div class="study ${kind}" role="group" tabindex="0" aria-label="${name}">${body}</div>`
+}
+
+function plateNotes(...lines) {
+  return `<div class="plate-notes">${lines.map(line=>`<p>${line}</p>`).join('')}</div>`
+}
+
+// Native MathML uses the same bundled math face online and offline.
 const formula = body => `<math display="block">${body}</math>`
 const sub = (symbol,index) => `<msub><mi>${symbol}</mi><mtext>${index}</mtext></msub>`
 const prior = symbol => `<msup><mi>${symbol}</mi><mo>−</mo></msup>`
 const squared = symbol => `<msup><mi>${symbol}</mi><mn>2</mn></msup>`
 
-export const technicalPlates = [
-  {
-    title: 'From text to <em>attributes</em>', label: 'Synthetic switchgear records',
-    stages: [
-      {
-        name: 'LLM extraction', draw: extractFields,
-        alt: 'Shaft Ø 12 mm splits into a diameter attribute, the value 12 and the explicit unit mm.',
-        result: '<strong>12 mm = 0.012 m</strong>',
-        caption: 'I gave the LLM each description and its existing fields. With an explicit unit, I could convert the extracted value to SI.'
-      },
-      {
-        name: 'Missing units', draw: suggestUnit,
-        alt: 'Shaft diam. 12 has a blank unit field. The source lists dimensions in millimeters, so the model proposes mm for review.',
-        result: '<strong>12 mm?</strong>',
-        caption: 'Here the unit comes from context. I kept the suggestion separate so an engineer could confirm it before conversion.'
-      },
-      {
-        name: 'Attribute grouping', draw: groupLabels,
-        alt: 'Groups of similar labels connect by the cosine similarity of their mean embeddings. Diameter and length remain separate.',
-        result: '<strong>Shaft diameter</strong>',
-        caption: 'I compared DBSCAN and HDBSCAN, then linked cluster means by cosine similarity. Engineers reviewed the graph communities in React.'
-      }
-    ]
-  },
-  {
-    title: 'Finding the <em>assembly order</em>', label: 'Siemens NX · sequence search',
-    stages: [
-      {
-        name: 'Rank removal candidates', draw: rankParts,
-        alt: 'A screw can move outward. The cover still blocks the bearing. The planner compares free directions, relative size, distance from center and path feasibility.',
-        result: '<strong>ML-RRT* or D*</strong>',
-        caption: 'I ranked parts and groups by free directions, relative size, distance from the center and a quick path check. I tested ML-RRT* and D* as alternatives.'
-      },
-      {
-        name: 'Search the remaining parts', draw: searchOrder,
-        alt: 'Try the highest-ranked part, remove it and rank again. A dead end returns the search to the last choice. The screws, cover and then the shaft and bearing can come out.',
-        result: '<strong>Remove &amp; rank again</strong>',
-        caption: 'I tried the top candidate and ranked the remaining parts again. At a dead end, I restored the previous geometry and tried the next candidate.'
-      },
-      {
-        name: 'Plan paths and reverse', draw: exitPath,
-        alt: 'Reinforcement learning finds the final exit paths. Reverse the removal order and generate instructions with an LLM for VR review.',
-        result: '<strong>“Fit the cover.”</strong>',
-        caption: 'I helped train a reinforcement learning agent to plan removal paths. I reversed the order and used an LLM to write instructions for VR review.'
-      }
-    ]
-  },
-  {
-    title: 'From pixels to <em>joint angles</em>', label: 'OpenCV · Python · ESP32',
-    stages: [
-      {
-        name: 'Recognize the die', draw: dieContour,
-        alt: 'A rotated rectangle fits the die. A circle marks the reference origin for the horizontal and vertical offsets.',
-        result: '<strong>Pixels to millimeters</strong>',
-        caption: 'I used OpenCV to threshold the image, close gaps and filter contours by shape and area. The marker gave me scale and origin.'
-      },
-      {
-        name: 'Solve the arm geometry', draw: armTriangle,
-        alt: 'The two links a and b reach a target at distance d from the shoulder. The elbow angle follows from the law of cosines.',
-        result: formula(`${sub('θ',1)}<mo>=</mo><mi>atan2</mi><mo>(</mo><mi>y</mi><mo>,</mo><mi>x</mi><mo>)</mo>`) +
-          formula(`<mi>cos</mi><mspace width="0.16em"/>${sub('θ',3)}<mo>=</mo><mfrac><mrow>${squared('d')}<mo>−</mo>${squared('a')}<mo>−</mo>${squared('b')}</mrow><mrow><mn>2</mn><mi>a</mi><mi>b</mi></mrow></mfrac>`),
-        caption: 'I turned the base toward the die. In Python I solved the shoulder and elbow angles using the distance from shoulder to target.'
-      },
-      {
-        name: 'Close, then lift', draw: servoTiming,
-        alt: 'Python sends four joint angles and a gripper command over TCP. The ESP32 drives five servos and acknowledges each command before the next.',
-        result: '<strong>40 mm → 150 mm</strong>',
-        caption: 'I closed the gripper at 40 mm. Python waited for the ESP32 to reply before sending the command to lift the die to 150 mm.'
-      }
-    ]
-  },
-  {
-    title: 'Pose <em>estimation</em>', label: 'RoboMop · sensor fusion',
-    stages: [
-      {
-        name: 'Encoders and IMU', draw: predictPose,
-        alt: 'Two wheel tracks predict a turn. The IMU yaw corrects the wheel heading along the shortest arc.',
-        result: formula(`<mi>θ</mi><mo>=</mo><mi>wrap</mi><mo>(</mo>${sub('θ','w')}<mo>+</mo><mn>0.6</mn><mi>Δθ</mi><mo>)</mo>`) +
-          formula(`${prior('P')}<mo>=</mo><mi>P</mi><mo>+</mo><mi>Q</mi>`),
-        caption: 'I predicted travel from wheel speeds and shifted the wheel heading 60% toward the IMU reading. Motion adds uncertainty <var>𝑄</var> to the pose covariance <var>𝑃</var>.'
-      },
-      {
-        name: 'Particle SLAM', draw: scanMatch,
-        alt: 'The scan places particles against a mapped corner. A tight cloud of plausible positions gives a more precise pose measurement.',
-        result: formula('<mi>z</mi><mo>=</mo><msup><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>θ</mi><mo>)</mo></mrow><mi mathvariant="normal">T</mi></msup>') +
-          formula('<mi>R</mi><mo>=</mo><mi>Cov</mi><mo>(</mo><mi>z</mi><mo>)</mo>'),
-        caption: 'I weighted the particles by how well the scan fit the map. A wider spread meant more uncertainty in the pose and a larger covariance <var>𝑅</var>.'
-      },
-      {
-        name: 'Extended Kalman filter', draw: correctPose,
-        alt: 'A prediction and a scan measurement have overlapping uncertainty ellipses. The filter places the corrected pose between them.',
-        result: formula(`<mi>K</mi><mo>=</mo>${prior('P')}<msup><mrow><mo>(</mo>${prior('P')}<mo>+</mo><mi>R</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>`) +
-          formula(`<msup><mi>s</mi><mo>+</mo></msup><mo>=</mo>${prior('s')}<mo>+</mo><mi>K</mi><mo>(</mo><mi>z</mi><mo>−</mo>${prior('s')}<mo>)</mo>`),
-        caption: 'The gain <var>𝐾</var> pulls the prediction toward the scan pose <var>𝑧</var>. Less certain scans get less weight. I wrapped the heading error at <var>±π</var>.'
-      }
-    ]
-  },
-  {
-    title: 'From path to <em>wheel speeds</em>', label: 'RoboMop · 50 Hz target · 20 ms',
-    stages: [
-      {
-        name: 'Plan on the SLAM grid', draw: planning,
-        alt: 'An exploration route ends at the frontier. On the mapped side, a connector joins two cleaning lanes around an obstacle.',
-        result: '<strong>A* &amp; BFS</strong>',
-        caption: 'I replanned with A* at each new frontier. For cleaning, I used breadth-first search to join lanes around obstacles.'
-      },
-      {
-        name: 'Track the path', draw: pursuit,
-        alt: 'Pure pursuit aims at a point 30 cm ahead on the segment. Curvature translates into a turn rate for the rover.',
-        result: formula(`<mi>κ</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>y</mi></mrow><mrow>${squared('x')}<mo>+</mo>${squared('y')}</mrow></mfrac>`) +
-          formula('<mi>ω</mi><mo>=</mo><msub><mi>v</mi><mtext>cruise</mtext></msub><mi>κ</mi>'),
-        caption: 'I aimed 30 cm ahead with pure pursuit. RoboMop pivoted when the heading error exceeded 60°. A close laser return could slow it before the next map update.'
-      },
-      {
-        name: 'Control the motors', draw: motorLoop,
-        alt: 'Feedforward plus PI drives four motors through PWM. One encoder per side returns speed feedback on the same control tick.',
-        result: formula(`${sub('ω','L, R')}<mo>=</mo><mfrac><mrow><mn>2</mn><mi>v</mi><mo>∓</mo><mi>b</mi><mi>ω</mi></mrow><mrow><mn>2</mn><mi>r</mi></mrow></mfrac>`),
-        caption: 'I set wheel speeds from track width <var>𝑏</var> and radius <var>𝑟</var>. On the same tick, the PI loop used one encoder per side to correct motor voltage.'
-      }
-    ]
-  }
-]
+function attributePipeline() {
+  const examples = [
+    ['Explicit unit','Shaft Ø 12 mm','mm','12 mm = 0.012 m','Convert to SI'],
+    ['Blank unit','Shaft diam. 12','—','12 mm?','Needs review']
+  ].map(([label,source,unit,result,action],i) => study(label,'record',`
+    <h3>${label} <span>${i?'Source uses mm':'Extracted directly'}</span></h3>
+    ${sketch(`${source}. The LLM extracts diameter and the value 12. ${i?'The source suggests millimeters, pending review.':'The unit is millimeters.'}`,`
+      <g text-anchor="middle">
+        <rect class="ground" x="6" y="38" width="140" height="44"/>
+        <text x="76" y="65" class="node-name">${source}</text>
+        <path d="M146 60H215M207 56l8 4-8 4"/>
+        <text x="181" y="49">LLM</text>
+        ${signal('M146 60H215')}
+        <path d="M215 20H225M215 20V100H225M215 60H225"/>
+        <g text-anchor="start">
+          <text x="236" y="25">Attribute</text>
+          <text x="236" y="65">Value</text>
+          <text x="236" y="105">Unit</text>
+          <text x="332" y="25" class="node-name">Diameter</text>
+          <text x="332" y="65" class="node-name">12</text>
+          <text x="332" y="105" class="node-name">${unit}</text>
+        </g>
+        ${i?'<rect x="323" y="86" width="41" height="26" stroke-dasharray="4 4" class="accent"/>':''}
+      </g>`,410,120)}
+    <div class="outcome"><strong>${result}</strong><span>${action}</span></div>`)).join('')
 
-function extractFields() {
-  return `<g text-anchor="middle">
-    <text x="140" y="21">Description</text>
-    <rect class="ground" x="30" y="34" width="220" height="42"/>
-    <text class="node-name" x="82" y="60">Shaft Ø</text>
-    <text class="node-name" x="155" y="60">12</text>
-    <text class="node-name" x="208" y="60">mm</text>
-    <path d="M54 67H110M143 67H167M193 67H223M82 67V88L54 114M155 67V114M208 67V88L232 114"/>
-    ${[[54,'Attribute','Diameter'],[155,'Value','12'],[232,'Unit','mm']].map(([x,key,value]) => `
-      <circle cx="${x}" cy="114" r="3" class="solid"/>
-      <text x="${x}" y="139">${key}</text>
-      <text x="${x}" y="164" class="node-name">${value}</text>`).join('')}
-  </g>`
+  const groups = [
+    ['Embeddings','Attribute labels', [19,34,23,40,14,27,33,20].map((h,i) =>
+      `<path d="M${24+i*8} 48v-${h}" stroke-width="4" opacity="${1-i*.065}"/>`).join('')],
+    ['Clustering','DBSCAN or HDBSCAN',cloud(30,21)+cloud(80,34)],
+    ['Cluster means','Average each group',cloud(30,21,true)+cloud(80,34,true)],
+    ['Graph communities','Cosine similarity',groupLabels()],
+    ['React review','Split or merge',`<path d="M17 7H95V51H17ZM17 17H95M24 12h1m5 0h1m5 0h1M26 27H60M26 40H55"/>
+      <path d="M71 27l4 4 9-9M72 40h10" stroke-width="2"/>`]
+  ]
+  return `<div class="drafting pipeline">
+    ${examples}
+    ${study('From attribute labels to engineering review','flow grouping',groups.map(([name,detail,art],i) => `
+      <div style="--step:${i}">${sketch(detail,art,112,58)}<h3>${name}</h3><span>${detail}</span></div>`).join(''))}
+  </div>${plateNotes(
+    'I gave the LLM each description and its existing fields. It proposed units for 16,893 blank fields, subject to engineering review.',
+    'I linked cluster means by cosine similarity. Engineers could merge “shaft Ø” with “shaft diameter” and keep “shaft length” separate.'
+  )}`
 }
 
-function suggestUnit() {
-  return `<g text-anchor="middle">
-    <text x="140" y="21">Description</text>
-    <rect class="ground" x="30" y="34" width="220" height="42"/>
-    <text x="110" y="60" class="node-name">Shaft diam. 12</text>
-    <rect x="184" y="43" width="48" height="24" stroke-dasharray="3 4"/>
-    <path d="M208 77V132" stroke-dasharray="4 4" class="trace"/>
-    <text x="101" y="112">Source context</text>
-    <text x="101" y="134" class="node-name">Lengths in mm</text>
-    <path d="M102 144v13h77l-7-4m7 4-7 4"/>
-    <circle cx="208" cy="157" r="24"/>
-    <text x="208" y="162" class="node-name">mm</text>
+function cloud(x,y,mean=false) {
+  return `<g transform="translate(${x} ${y})">
+    <ellipse rx="23" ry="16" stroke-dasharray="3 4" opacity=".8"/>
+    <path d="M-14 2h.1M-7-8h.1M12 6h.1M13-4h.1M-8 8h.1" stroke-width="3.6" opacity="${mean ? .38 : 1}"/>
+    ${mean?'<circle class="solid" r="4"/>':''}
   </g>`
 }
 
 function groupLabels() {
-  const cluster = (x,y) => `<g transform="translate(${x} ${y})">
-    <ellipse rx="28" ry="20" stroke-dasharray="3 4" opacity=".7"/>
-    <circle r="6" class="ground"/><circle r="2.5" class="solid"/>
-    <path d="M-17 2h.1M-8-11h.1M12 8h.1M15-5h.1M-12 11h.1" stroke-width="3.5"/>
+  return `<path d="M12 27 38 8 48 43 12 27M74 18 95 39 72 49 74 18"/>
+    <path d="M38 8 74 18M48 43 72 49" opacity=".65" stroke-dasharray="3 4"/>
+    ${[[12,27],[38,8],[48,43],[74,18],[95,39],[72,49]].map(([x,y]) =>
+      `<circle cx="${x}" cy="${y}" r="4.5" class="ground"/>`).join('')}`
+}
+
+function sequenceSearch() {
+  return `<div class="drafting sequence">
+    ${study('Candidate ranking','ranking',`
+      <h3>Rank parts and subassemblies</h3>
+      ${sketch('The screws can slide out. The bearing stays trapped until the screws and cover are removed.',rankParts())}
+      <div class="rank-factors"><span>Free directions</span><span>Relative size</span>
+        <span>Center distance</span><span>Path · ML-RRT* or D*</span></div>`)}
+    ${study('Removal search and backtracking','search',`
+      <h3>Search the remaining geometry</h3>
+      ${sketch('Try candidates in order. Remove a feasible part and rank again. If all candidates fail, undo the last removal and try another branch.',searchOrder(),388,244)}
+      <div class="removal">Screws <span>→</span> cover <span>→</span> shaft + bearing</div>`)}
+    ${study('From the completed removal sequence to VR instructions','flow finish',`
+      <div style="--step:0"><h3>RL removal paths</h3><span>Plan each exit</span></div>
+      <div style="--step:1"><h3>Reverse order</h3><span>Start with shaft + bearing</span></div>
+      <div style="--step:2"><h3>LLM instructions</h3><span>“Fit the cover.”</span></div>
+      <div style="--step:3"><h3>VR review</h3><span>Inspect each step</span></div>`)}
+  </div>${plateNotes(
+    'I compared ML-RRT* and D* for quick path checks. After each removal I checked the remaining parts for newly freed directions.',
+    'Once I had an order, I used reinforcement learning for detailed paths. I worked on rewards, training and Siemens NX integration.'
+  )}`
+}
+
+function searchOrder() {
+  const decision = (x,y,text,delay) => `<path class="ground decision" style="--delay:${delay}ms" d="M${x} ${y-26}l70 26-70 26-70-26Z"/>
+    <text x="${x}" y="${y+5}" class="node-name">${text}</text>`
+  return `<g text-anchor="middle">
+    <text x="113" y="21" class="node-name">Try next candidate</text>
+    <path d="M113 29V44m-4-7 4 7 4-7"/>
+    ${decision(113,71,'Valid exit?',0)}
+    <path d="M113 97v19l-4-7m4 7 4-7"/>
+    <text x="136" y="112">Yes</text>
+    <text x="113" y="134" class="node-name">Remove and update</text>
+    <path d="M113 141v16l-4-7m4 7 4-7"/>
+    ${decision(113,184,'Parts left?',1970)}
+    <path d="M113 210v19H224l-7-4m7 4-7 4"/>
+    <text x="142" y="223">No</text>
+    <text x="300" y="234" class="node-name">Order complete</text>
+    <path d="M43 184H8V15H39l-7-4m7 4-7 4"/>
+    <text x="29" y="176">Yes</text>
+    <text transform="translate(26 92) rotate(-90)">Re-rank</text>
+    <path d="M183 71H219l-7-4m7 4-7 4"/>
+    <text x="201" y="61">No</text>
+    ${decision(293,71,'More to try?',380)}
+    <path d="M293 45V15H187l7-4m-7 4 7 4"/>
+    <text x="271" y="35">Yes</text>
+    <path d="M293 97V128l-4-7m4 7 4-7"/>
+    <text x="312" y="116">No</text>
+    <text x="293" y="148" class="node-name cue" style="--delay:780ms">Backtrack</text>
+    <text x="293" y="169">Undo last removal</text>
+    <path d="M293 178v12H379V15H293" stroke-dasharray="4 4"/>
+    <path d="M301 11l-8 4 8 4"/>
+    ${signal('M183 71H219')}${signal('M293 97V128',380)}
+    ${signal('M293 178v12H379V15H187',780)}
+    ${signal('M113 97V116M113 141V157',1590)}
+    ${signal('M43 184H8V15H39',1950)}
   </g>`
-  return `<path d="M55 70 132 57 101 121 55 70M222 83 213 146"/>
-    <path d="M132 57 222 83M101 121 213 146" stroke-dasharray="3 5" opacity=".45"/>
-    ${cluster(55,70)}${cluster(132,57)}${cluster(101,121)}
-    ${cluster(222,83)}${cluster(213,146)}
-    <text x="23" y="26">Shaft Ø</text>
-    <text x="32" y="170">Shaft diameter</text>
-    <text x="191" y="44">Length</text>
-    <path d="M47 33V49M101 143V151M222 50V61" opacity=".7"/>`
+}
+
+function armControl() {
+  const base = formula(`${sub('θ',1)}<mo>=</mo><mi>atan2</mi><mo>(</mo><mi>y</mi><mo>,</mo><mi>x</mi><mo>)</mo>`)
+  const elbow = formula(`<mi>cos</mi><mspace width="0.16em"/>${sub('θ',3)}<mo>=</mo><mfrac><mrow>${squared('d')}<mo>−</mo>${squared('a')}<mo>−</mo>${squared('b')}</mrow><mrow><mn>2</mn><mi>a</mi><mi>b</mi></mrow></mfrac>`)
+  const packet = formula(`<mo>(</mo>${[1,2,3,4].map(i=>sub('θ',i)).join('<mo>,</mo>')}<mo>,</mo><mi>g</mi><mo>)</mo>`)
+  return `<div class="drafting arm">
+    ${study('OpenCV die recognition','camera',`
+      <h3>Recognize the die</h3>
+      ${sketch('OpenCV fits a rotated rectangle around the die. The circular marker locates the reference origin.',dieContour())}
+      <div class="result">
+        ${formula('<mo>(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>)</mo><mo>→</mo><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo>)</mo>')}
+        <span>Pixels → mm + target height</span>
+      </div>`)}
+    ${study('Joint geometry','geometry',`
+      <h3>Inverse kinematics</h3>
+      ${sketch('The two links a and b reach a target at distance d from the shoulder. Their lengths give the elbow angle by the law of cosines.',armTriangle())}
+      <div class="result">${base}${elbow}</div>`)}
+    ${study('Five-value motor command','packet',`
+      <h3>Python command</h3>${packet}<span>Four angles + gripper</span>`)}
+    ${study('Commands, replies and servo outputs','timing',`
+      <h3>Close, then lift</h3>
+      ${sketch('Python sends a TCP close command at 40 mm. The ESP32 replies before Python requests a lift to 150 mm. Five outputs drive base, shoulder, elbow, wrist and gripper.',servoTiming(),300,296)}`)}
+  </div>${plateNotes(
+    'I filtered contours by area and shape in OpenCV. I used a calibrated scale and an offset from the marker to express the die center in the arm’s coordinates.',
+    'I solved the joint angles in Python and sent five values over Wi-Fi. My C++ firmware acknowledged each command before Python sent the next one.'
+  )}`
+}
+
+function servoTiming() {
+  return `<g text-anchor="middle">
+    <text x="48" y="23" class="node-name">Python</text>
+    <text x="150" y="23">TCP</text>
+    <text x="250" y="23" class="node-name">ESP32</text>
+    <path d="M48 34V187M250 34V199" opacity=".7"/>
+    ${['Close · 40 mm','ACK','Lift · 150 mm','ACK'].map((name,i) => {
+      const y=64+i*38
+      const line=i%2?`M250 ${y}H48`:`M48 ${y}H250`
+      return `<text x="149" y="${y-7}" class="cue" style="--delay:${i*570}ms">${name}</text>
+        <path d="${line}" ${i%2?'stroke-dasharray="5 4"':''}/>
+        <path d="M${i%2?56:242} ${y-4}l${i%2?-8:8} 4 ${i%2?8:-8} 4"/>
+        ${signal(line,i*570)}`
+    }).join('')}
+    <path d="M250 199H151V220M27 220H275"/>
+    <text x="85" y="210">Servo outputs</text>
+    ${['Base','Shoulder','Elbow','Wrist','Gripper'].map((name,i)=>{
+      const x=[27,87,151,210,275][i]
+      return `<path d="M${x} 220v13"/><circle cx="${x}" cy="234" r="3" class="solid"/>
+        <text x="${x}" y="255" class="dimension">${['θ₁','θ₂','θ₃','θ₄','𝑔'][i]}</text>
+        <text x="${x}" y="277" class="socket">${name}</text>`
+    }).join('')}
+  </g>`
+}
+
+function poseFusion() {
+  const heading = formula(`<mi>θ</mi><mo>=</mo><mi>wrap</mi><mo>(</mo>${sub('θ','w')}<mo>+</mo><mn>0.6</mn><mi>Δθ</mi><mo>)</mo>`)
+  const predict = formula(`${prior('s')}<mo>=</mo><mi>s</mi><mo>+</mo><mi>Δs</mi>`)
+  const noise = formula(`${prior('P')}<mo>=</mo><mi>P</mi><mo>+</mo><mi>Q</mi>`)
+  const pose = formula('<mi>z</mi><mo>=</mo><msup><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>θ</mi><mo>)</mo></mrow><mi mathvariant="normal">T</mi></msup>')
+  const covariance = formula('<mi>R</mi><mo>=</mo><mi>Cov</mi><mo>(</mo><mi>z</mi><mo>)</mo>')
+  const gain = formula(`<mi>K</mi><mo>=</mo>${prior('P')}<msup><mrow><mo>(</mo>${prior('P')}<mo>+</mo><mi>R</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>`)
+  const correct = formula(`<msup><mi>s</mi><mo>+</mo></msup><mo>=</mo>${prior('s')}<mo>+</mo><mi>K</mi><mo>(</mo><mi>z</mi><mo>−</mo>${prior('s')}<mo>)</mo>`)
+  return `<div class="drafting fusion">
+    ${study('Encoders and IMU predict pose','prediction',`
+      ${sketch('The encoders measure different wheel travel in a turn. The IMU corrects the wheel heading along the shortest arc.',predictPose())}
+      <div class="result"><h3>Encoders + IMU</h3>${heading}${predict}${noise}</div>`)}
+    ${study('LiDAR and odometry update the map','measurement',`
+      ${sketch('Particle SLAM moves candidate poses with odometry and weights them using LiDAR returns from a mapped corner.',scanMatch())}
+      <div class="result"><h3>Particle SLAM</h3><span>LiDAR + odometry</span>
+        ${pose}${covariance}<span>Occupancy grid → planner</span></div>`)}
+    <div class="merge" aria-hidden="true"></div>
+    ${study('Prediction and measurement enter the extended Kalman filter','correction',`
+      <h3>Extended Kalman filter</h3>
+      ${sketch('The filter combines a predicted pose and a scan measurement. The corrected pose lies between them, with a smaller uncertainty ellipse.',correctPose())}
+      <div class="result">${gain}${correct}</div>`)}
+    <div class="return-path">Fused pose <var>(𝑥, 𝑦, 𝜃)</var> → next prediction and path tracking</div>
+  </div>${plateNotes(
+    'I shifted the wheel heading 60% toward the IMU reading. Motion adds uncertainty <var>𝑄</var> to the pose covariance <var>𝑃</var>.',
+    'I moved particles with odometry and weighted them by scan fit. Their spread gave me the covariance <var>𝑅</var>.',
+    'The gain <var>𝐾</var> gives less weight to uncertain scans. I wrapped the heading error at <var>±π</var> to take the shorter turn.'
+  )}`
+}
+
+function controlLoops() {
+  const curvature = formula(`<mi>κ</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>y</mi></mrow><mrow>${squared('x')}<mo>+</mo>${squared('y')}</mrow></mfrac>`)
+  const turn = formula('<mi>ω</mi><mo>=</mo><msub><mi>v</mi><mtext>cruise</mtext></msub><mi>κ</mi>')
+  const wheels = formula(`${sub('ω','L, R')}<mo>=</mo><mfrac><mrow><mn>2</mn><mi>v</mi><mo>∓</mo><mi>b</mi><mi>ω</mi></mrow><mrow><mn>2</mn><mi>r</mi></mrow></mfrac>`)
+  return `<div class="drafting drive">
+    ${study('Planning on the SLAM grid','planner',`
+      ${sketch('A* finds a free cell beside unknown space. A breadth-first connector rejoins cleaning lanes around an obstacle.',planning())}
+      <div><h3>SLAM grid</h3><span>Updated with scans</span></div>
+      <div class="modes"><span><b>Explore</b> A* to a frontier</span><span><b>Clean</b> BFS between lanes</span></div>
+      <div><h3>Waypoints</h3><span>+ fused pose</span></div>`)}
+    <div class="loop-label"><span>Drive loop · 50 Hz target · 20 ms</span></div>
+    ${study('Pure pursuit on the current segment','tracking',`
+      <h3>Pure pursuit</h3>
+      ${sketch('Aim 30 cm ahead on the current segment. The local x and y coordinates give the curvature.',pursuit())}
+      <div class="result">${curvature}${turn}</div>`)}
+    ${study('LiDAR speed limit and differential drive','limits',`
+      <h3>Raw LiDAR check</h3>
+      ${sketch('A short range reading limits the speed command before the map refreshes.',speedLimit(),232,78)}
+      <span>Limit <var>𝑣, 𝜔</var> near obstacles</span>
+      <h3>Left and right targets</h3>
+      <div class="result">${wheels}</div>`)}
+    ${study('Motor speed feedback','motors',`
+      <h3>Feedforward + PI</h3>
+      ${sketch('A voltage command drives four motors via PWM. Two encoders return speed to the PI controller and odometry to the pose estimator.',motorLoop(),280,204)}`)}
+    <div class="return-path"><span>Two encoders → odometry → fused pose</span></div>
+  </div>${plateNotes(
+    'I used breadth-first search to join split cleaning lanes. Between map updates, the controller followed the route and pivoted for heading errors over 60°.',
+    'I used track width <var>𝑏</var> and radius <var>𝑟</var> to set wheel speeds. Feedforward estimated voltage. PI corrected it using speed error and its integral.'
+  )}`
+}
+
+function speedLimit() {
+  return `<path d="M17 38H208" opacity=".5" stroke-dasharray="4 5"/>
+    <path d="M40 19h24v40H40ZM208 10h8v56h-8Z" fill="url(#sectionLines)"/>
+    <circle cx="64" cy="39" r="9" class="ground"/>
+    <path d="M78 39H198l-8-4m8 4-8 4" opacity=".45" stroke-dasharray="4 4"/>
+    <path d="M78 39H141l-8-4m8 4-8 4" stroke-width="2.5"/>
+    <path d="M64 39 208 14M64 39 208 64" opacity=".8"/>
+    ${signal('M64 39 208 14 64 39')}${signal('M78 39H141',760)}`
+}
+
+function motorLoop() {
+  return `<g text-anchor="middle">
+    <path d="M60 14H220V56l-4-8m4 8 4-8"/>
+    <text x="134" y="37">Voltage</text>
+    <path d="M64 99h12V62h17v37h13V62h17v37h13V62h17v37h13" stroke-width="2"/>
+    <text x="115" y="121">PWM</text>
+    ${[193,243].map(x=>[71,98].map(y=>
+      `<g transform="translate(${x} ${y})"><rect x="-8" y="-10" width="16" height="20" rx="3"/>
+       <path d="M-7-4H7M-7 4H7" opacity=".65"/></g>`).join('')).join('')}
+    <path d="M201 71H235M201 98H235M218 71V98"/>
+    <text x="218" y="129">4 motors</text>
+    <path d="M193 138v12h50v-12M218 150V188H36V14l-4 8m4-8 4 8"/>
+    <circle class="solid" cx="193" cy="138" r="3"/><circle class="solid" cx="243" cy="138" r="3"/>
+    <text x="124" y="173">Speed feedback</text>
+    ${signal('M60 14H220V56')}${signal('M218 150V188H36V14',800)}
+  </g>`
 }
 
 function rankParts() {
@@ -203,7 +309,7 @@ function rankParts() {
       <path d="M0 5H56M0 22H56"/><circle cx="28" cy="13.5" r="8.5"/>
     </g>`).join('')}
     <path d="M152 34h20v55h-20ZM152 117h20v55h-20Z" class="ground"/>
-    ${[51,155].map(y => `<g transform="translate(0 ${y})">
+    ${[51,155].map(y => `<g class="fastener" transform="translate(0 ${y})">
       <rect x="124" y="-5" width="48" height="10" class="ground"/>
       <rect x="172" y="-9" width="16" height="18" class="ground"/>
       <path d="M129-5l-3 10m8-10-3 10m8-10-3 10m8-10-3 10m8-10-3 10"/>
@@ -212,37 +318,6 @@ function rankParts() {
     <text x="154" y="20">Free direction</text>
     <path d="M83 103H43M63 84V122M63 103 163 51" stroke-dasharray="3 3"/>
     <circle cx="63" cy="103" r="4" class="solid"/>`
-}
-
-function searchOrder() {
-  return `<g text-anchor="middle">
-    <text x="140" y="22" class="node-name">Parts and groups</text>
-    <path d="M140 32V43H56V64M140 43H208V64"/>
-    <circle cx="56" cy="64" r="4" class="ground"/>
-    <circle cx="208" cy="64" r="4" class="solid"/>
-    <text x="56" y="89">Bearing</text><text x="208" y="89">Screws</text>
-    <path d="M50 100l12 12m0-12-12 12M208 98V110l-4-6m4 6 4-6"/>
-    <text x="56" y="134">Blocked</text><text x="208" y="129">Cover</text>
-    <path d="M208 137V149l-4-6m4 6 4-6"/>
-    <text x="199" y="171" class="node-name">Shaft + bearing</text>
-    <path d="M90 106C133 106 140 82 140 49" stroke-dasharray="4 4" class="trace"/>
-    <path d="M136 56l4-7 4 7"/>
-  </g>`
-}
-
-function exitPath() {
-  const bearing = x => `<g transform="translate(${x} 57)">
-    <ellipse rx="15" ry="30"/><ellipse rx="11" ry="23"/>
-    <ellipse rx="6" ry="13"/><path d="M0-30h-15a15 30 0 0 0 0 60h15"/>
-  </g>`
-  return `<g opacity=".55" stroke-dasharray="4 4">${bearing(53)}</g>
-    <path d="M77 57H168l-9-5m9 5-9 5" stroke-width="2"/>
-    <text x="122" y="42" text-anchor="middle">RL path</text>
-    ${bearing(221)}
-    <path d="M221 87V112H45l7-4m-7 4 7 4"/>
-    <text x="133" y="136" text-anchor="middle">Reverse order</text>
-    <path d="M34 151H246V180H34Z" class="ground"/>
-    <text x="140" y="171" text-anchor="middle" class="node-name">LLM instructions → VR</text>`
 }
 
 function dieContour() {
@@ -256,12 +331,14 @@ function dieContour() {
       <path d="M-13-13h.1M0 0h.1M13 13h.1" stroke-width="8"/>
     </g>
     <path d="M65 128H195V65M187 128V120H195"/>
+    ${signal('M65 128H195V65')}
     <text x="12" y="88" class="node-name">Origin</text>`
 }
 
 function armTriangle() {
   return `<path d="M32 151H256M44 168V45M44 151 234 129M113 50l29-42" stroke-dasharray="6 4" opacity=".7"/>
-    <path d="M44 151 113 50 234 129" stroke-width="4"/>
+    <path d="M44 151 113 50 234 129" stroke-width="4" opacity=".78"/>
+    ${signal('M44 151 113 50 234 129')}
     <path d="M85 151a41 41 0 0 0-18-34M129 26a29 29 0 0 1 8 40"/>
     ${[[44,151],[113,50],[234,129]].map(([x,y]) => `
       <circle cx="${x}" cy="${y}" r="10" class="ground"/>
@@ -274,24 +351,10 @@ function armTriangle() {
     <text x="20" y="181">Shoulder</text><text x="190" y="177">Target</text>`
 }
 
-function servoTiming() {
-  return `<g text-anchor="middle">
-    <text x="42" y="27" class="node-name">Python</text><text x="235" y="27" class="node-name">ESP32</text>
-    <text x="139" y="27">TCP</text>
-    <path d="M42 38V177M235 38V177" opacity=".7"/>
-    ${['Close jaws','ACK','Lift die','ACK'].map((name,i) => {
-      const y=65+i*36
-      return `<text x="139" y="${y-7}">${name}</text>
-        ${i%2 ? `<path d="M235 ${y}H42" stroke-dasharray="5 3" class="trace"/><path d="M50 ${y-4}l-8 4 8 4"/>` :
-          `<path d="M42 ${y}H235l-8-4m8 4-8 4"/>`}`
-    }).join('')}
-  </g>`
-}
-
 function predictPose() {
   // Concentric encoder tracks, with the two headings drawn from the same pose.
   return `<path d="M41 149A171 171 0 0 1 155 22M92 165A118 118 0 0 1 174 72" stroke-width="8" opacity=".16"/>
-    <path d="M41 149A171 171 0 0 1 155 22M92 165A118 118 0 0 1 174 72" stroke-dasharray="6 6" class="trace"/>
+    <path d="M41 149A171 171 0 0 1 155 22M92 165A118 118 0 0 1 174 72" stroke-dasharray="6 6" class="tracks"/>
     <path d="M41 149 92 165M155 22 174 72" opacity=".7"/>
     <g transform="translate(66 157) rotate(17)">
       <rect class="ground" x="-30" y="-13" width="9" height="26" rx="2"/>
@@ -316,7 +379,7 @@ function scanMatch() {
     ${[[56,28],[108,28],[163,28],[219,28],[231,68],[231,107],[231,148]].map(([x,y]) =>
       `<path d="M115 124 ${x} ${y}" opacity=".45"/>
        <circle class="solid" cx="${x}" cy="${y}" r="3"/>`).join('')}
-    ${samples}
+    <g class="particles">${samples}</g>
     <ellipse cx="115" cy="124" rx="46" ry="28" stroke-dasharray="4 4"/>
     <text x="115" y="175" text-anchor="middle">Likely poses</text>`
 }
@@ -328,7 +391,7 @@ function correctPose() {
     <ellipse cx="156" cy="101" rx="40" ry="22" stroke-width="2" fill="currentColor" fill-opacity=".14"/>
     <path d="M105 94 183 105" opacity=".8"/>
     <circle cx="105" cy="94" r="4" class="ground"/><circle cx="183" cy="105" r="4" class="ground"/>
-    <circle cx="156" cy="101" r="5" class="solid"/>
+    <circle cx="156" cy="101" r="5" class="solid fused-dot"/>
   </g>
   <path d="M107 109 68 39H26M181 87 202 31H251M156 95 190 151H255"/>
   <text x="26" y="31">Predicted</text><text x="215" y="24">Scan</text>
@@ -341,6 +404,7 @@ function planning() {
     <path d="M191 24V81H224V109H256" stroke-dasharray="4 3"/>
     <path d="M95 51H139V81H95ZM149 111H189V145H149Z" fill="url(#sectionLines)"/>
     <path d="M41 93H76V37H159V66H182" stroke-width="2.4"/>
+    ${signal('M41 93H76V37H159V66H182')}
     <path d="M64 89l8 4-8 4M119 33l8 4-8 4"/>
     <circle class="solid" cx="41" cy="93" r="4"/><circle cx="182" cy="66" r="5"/>
     <text x="205" y="59">?</text>
@@ -354,6 +418,7 @@ function pursuit() {
     <path d="M78 135 247 21" stroke-width="9" opacity=".18"/>
     <path d="M78 135 247 21" stroke-dasharray="6 6"/>
     <path d="M48 154A162.5 162.5 0 0 0 198 54" stroke-width="2.7"/>
+    ${signal('M48 154A162.5 162.5 0 0 0 198 54')}
     <path d="M48 154 198 54V154M186 154V142H198"/>
     <circle cx="198" cy="54" r="7" class="ground"/><circle cx="198" cy="54" r="3" class="solid"/>
     <path d="M48 145l19 9-19 9Z" class="solid"/>
@@ -361,19 +426,4 @@ function pursuit() {
     <path d="M143 42 184 53"/>
     <text x="92" y="78">30 cm</text>
     <text x="119" y="175" class="dimension">𝑥</text><text x="210" y="115" class="dimension">𝑦</text>`
-}
-
-function motorLoop() {
-  return `<g text-anchor="middle">
-    <text class="node-name" x="140" y="24">Feedforward + PI</text>
-    <path d="M61 34H219V73l-4-8m4 8 4-8"/>
-    <path d="M42 34V146H218V117M38 42l4-8 4 8"/>
-    <text x="133" y="173">Encoder feedback</text>
-    <path d="M65 105h12V70h17v35h13V70h17v35h13V70h17v35h13" stroke-width="2"/>
-    <text x="116" y="129">PWM</text>
-    ${[194,242].map(x=>[84,104].map(y=>
-      `<g transform="translate(${x} ${y})"><rect x="-7" y="-8" width="14" height="16" rx="3"/>
-       <path d="M-6-3H6M-6 3H6" opacity=".65"/></g>`).join('')).join('')}
-    <path d="M202 84H235M202 104H235M218 84V104"/>
-  </g>`
 }

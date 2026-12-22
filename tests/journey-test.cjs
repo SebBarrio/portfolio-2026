@@ -84,17 +84,35 @@ for(let i=0;i<5;i++){
  assert.match(ids['#inside'].innerHTML,/href="https:\/\//)
  const markup=ids['#inside'].innerHTML
  assert.deepEqual(Array.from(markup.matchAll(/<div class="sheet-face \w+" aria-hidden="(\w+)"/g),m=>m[1]),['false','true'])
- assert.equal((markup.match(/role="img" aria-label="[^"]+"/g)||[]).length,4)
+ for(const svg of markup.matchAll(/<svg [^>]*role="img"[^>]*>/g))assert.match(svg[0],/aria-label="[^"]+"/)
  const refs=Array.from(markup.matchAll(/\bid="([^"]+)"/g),m=>m[1])
  assert.equal(new Set(refs).size,refs.length)
  assert.match(markup,/<button type="button" class="page-turn" aria-controls="blueprint-pages"/)
  assert.doesNotMatch(markup,/turn the page|turn back|leaf-count|turn-label|01 \/ 02/i)
- assert.equal((markup.match(/<figure class="stage">/g)||[]).length,3)
+
  const [overview,technical]=markup.split('<div class="sheet-face technical"')
  assert.match(overview,/class="project-intro"[\s\S]+class="blueprint-page"[\s\S]+class="project-links"/)
  assert.doesNotMatch(technical,/project-body|project-intro|project-links/)
  if(i>=2)assert.match(technical,/<math display="block">/)
- assert.match(markup,[/12 mm = 0.012 m/,/generate instructions with an LLM/,/Recognize the die/,/<mi>K<\/mi><mo>=<\/mo><msup><mi>P<\/mi>/,/Feedforward \+ PI/][i])
+ const [layout,...steps]=[
+  ['pipeline','12 mm = 0.012 m','12 mm?','Embeddings','DBSCAN or HDBSCAN','Cluster means','Cosine similarity','React review'],
+  ['sequence','ML-RRT* or D*','Valid exit?','Parts left?','Re-rank','Backtrack','RL removal paths','Reverse order','LLM instructions','VR review'],
+  ['arm','Recognize the die','Inverse kinematics','Python command','Close · 40 mm','ACK','Lift · 150 mm','ACK','Servo outputs','Gripper'],
+  ['fusion','Encoders + IMU','Particle SLAM','LiDAR + odometry','Occupancy grid','Extended Kalman filter','<mi>K</mi>','Fused pose'],
+  ['drive','SLAM grid','A* to a frontier','BFS between lanes','Waypoints','50 Hz target','Pure pursuit','Raw LiDAR check','Left and right targets','Feedforward + PI','PWM','4 motors','Speed feedback','odometry']
+ ][i]
+ assert(technical.includes('class="drafting '+layout+'"'))
+ assert(technical.includes('role="group" tabindex="0"'))
+ if(layout==='fusion'){
+  assert.match(technical,/class="particles"/)
+  assert.match(technical,/class="solid fused-dot"/)
+ }else assert.match(technical,/class="signal"/)
+ let cursor=0
+ for(const step of steps){
+  const index=technical.indexOf(step,cursor)
+  assert(index>=0,layout+' missing or misplaced step '+step)
+  cursor=index+step.length
+ }
  const turn=nodes['.page-turn']
  turn.focus()
  for(const back of [true,false]){

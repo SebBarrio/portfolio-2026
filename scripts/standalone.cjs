@@ -1,6 +1,6 @@
 const fs=require('fs'),R=f=>fs.readFileSync('cobalt/'+f,'utf8')
-let html=R('index.html').replace('<link rel="stylesheet" href="paper.css">',()=>'<style>'+R('paper.css')+R('edition.css')+R('details.css')+R('experience.css')+'</style>')
-for(const style of ['edition','details','experience'])html=html.replace('<link rel="stylesheet" href="'+style+'.css">','')
+let html=R('index.html').replace('<link rel="stylesheet" href="paper.css">',()=>'<style>'+R('paper.css')+R('edition.css')+R('details.css')+R('process.css')+R('experience.css')+'</style>')
+for(const style of ['edition','details','process','experience'])html=html.replace('<link rel="stylesheet" href="'+style+'.css">','')
 const three=R('three.js').trim(),i=three.lastIndexOf('export{')
 if(i<0)throw Error('Missing Three.js')
 const fields=three.slice(i+7,three.lastIndexOf('}')).split(',').map(f=>f.trim().split(' as ').reverse().join(':'))
